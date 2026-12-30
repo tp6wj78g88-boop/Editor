@@ -3047,10 +3047,14 @@ if(getCfg())initCloud();
 const KEY='wr_world_v1';
 const TYPES=[
  {k:'char',n:'Персонажи',one:'персонаж',ic:'🧙',add:'Новый персонаж'},
+ {k:'mage',n:'Маги',one:'маг',ic:'🔮',add:'Новый маг'},
+ {k:'god',n:'Боги',one:'божество',ic:'🌟',add:'Новое божество'},
  {k:'clan',n:'Кланы',one:'клан',ic:'🛡️',add:'Новый клан'},
  {k:'guild',n:'Гильдии',one:'гильдия',ic:'⚒️',add:'Новая гильдия'},
  {k:'city',n:'Города',one:'город',ic:'🏰',add:'Новый город'},
- {k:'state',n:'Государства',one:'государство',ic:'👑',add:'Новое государство'}
+ {k:'state',n:'Государства',one:'государство',ic:'👑',add:'Новое государство'},
+ {k:'loc',n:'Локации',one:'локация',ic:'🗺️',add:'Новая локация'},
+ {k:'artifact',n:'Артефакты',one:'артефакт',ic:'🗡️',add:'Новый артефакт'}
 ];
 const TM={};TYPES.forEach(t=>TM[t.k]=t);
 const S=(title,qs)=>({title,qs});
@@ -3198,7 +3202,84 @@ const STATE_Q=[
   'Что случится, если правитель умрёт завтра?',
   'Что государство запрещает — и чего оно этим боится?'])
 ];
-const QS={char:CHAR_Q,clan:CLAN_Q,guild:GUILD_Q,city:CITY_Q,state:STATE_Q};
+
+const GOD_Q=[
+ S('Суть',[
+  'Как зовут бога и под какими именами и прозвищами его знают в разных землях?',
+  'Над чем он властвует — стихия, ремесло, чувство, судьба?',
+  'Как его изображают: статуи, иконы, видения? Что в образе — правда, а что придумали жрецы?',
+  'Каков его характер: милосерден, ревнив, равнодушен, лукав?']),
+ S('Культ',[
+  'Как ему молятся: слова, жесты, жертвы? Что запрещено его последователям?',
+  'Где главный храм и чем он необычен?',
+  'Какие у культа праздники, посты и паломничества?',
+  'Кто жрецы и откуда у них власть? Что они скрывают от паствы?']),
+ S('Миф и правда',[
+  'Как бог появился и с чего началась его история?',
+  'Какой миф о нём любят пересказывать, а какой замалчивают?',
+  'Кто его враги, соперники или возлюбленные среди богов?',
+  'Существует ли он на самом деле и отвечает ли на молитвы?']),
+ S('Влияние',[
+  'Какие чудеса ему приписывают и чего они стоят людям?',
+  'Что станет с миром, если культ исчезнет?',
+  'Какой народ или герой считает себя избранным этим богом?',
+  'Какая ересь об этом боге самая опасная?'])
+];
+const MAGE_Q=[
+ S('Дар',[
+  'Откуда у мага сила: врождённый дар, обучение, договор, артефакт?',
+  'Какой магией он владеет и чего не умеет, как ни старается?',
+  'Какую цену он платит за заклинания — тело, память, время, совесть?',
+  'Как его магия выглядит со стороны: свет, звук, запах, холод?']),
+ S('Путь',[
+  'Кто его учил и чему этот учитель не успел или не захотел научить?',
+  'Какую школу, орден или традицию он представляет и в чём с ней расходится?',
+  'Какой самый крупный провал в его практике и кто пострадал?',
+  'Что он делает, когда сила на исходе?']),
+ S('Человек',[
+  'Чего он боится — своей силы, её потери, людей без дара?',
+  'Что лежит в его мастерской и в его карманах?',
+  'Как к нему относятся обычные люди: уважают, боятся, используют?',
+  'Какой запрет он нарушил и кто об этом знает?']),
+ S('Связи',[
+  'Кому он служит или от кого прячется?',
+  'Кто его ученик, соперник или тот, кого он когда-то спас?'])
+];
+const ART_Q=[
+ S('Облик и суть',[
+  'Как называется предмет и как его называли раньше?',
+  'Как он выглядит, ощущается в руке, пахнет?',
+  'Что он умеет — и что делает неохотно или с побочным эффектом?',
+  'Какую цену он требует от владельца?']),
+ S('История',[
+  'Кто и зачем его создал?',
+  'Через чьи руки он прошёл и кому принёс беду?',
+  'Где он был потерян или спрятан и как нашёлся?',
+  'Какая легенда о нём лживая?']),
+ S('Сейчас',[
+  'Кто хочет им завладеть и почему?',
+  'Кто знает его настоящую силу, а кто считает безделушкой?',
+  'Как его можно уничтожить и почему этого до сих пор не сделали?',
+  'Как он повлияет на героя книги?'])
+];
+const LOC_Q=[
+ S('Облик',[
+  'Что это за место: гора, лес, руины, море, храм, подземелье?',
+  'Как оно выглядит в разное время суток и года?',
+  'Какие запахи, звуки и ощущения запоминаются больше всего?',
+  'Как туда добраться и чего это стоит?']),
+ S('Жизнь',[
+  'Кто здесь живёт, бывает или избегает появляться?',
+  'Какие звери, растения и ресурсы есть только здесь?',
+  'Какие обычаи или запреты связаны с этим местом?']),
+ S('Тайны',[
+  'Что здесь случилось в прошлом и остались ли следы?',
+  'Какая легенда о нём известна и что в ней правда?',
+  'Что здесь опасно и что можно найти ценное?',
+  'Как это место изменит героя и что он здесь оставит?'])
+];
+const QS={char:CHAR_Q,mage:MAGE_Q,god:GOD_Q,clan:CLAN_Q,guild:GUILD_Q,city:CITY_Q,state:STATE_Q,loc:LOC_Q,artifact:ART_Q};
+
 function flat(secs,pre){let i=0;return secs.map(s=>({title:s.title,qs:s.qs.map(q=>({id:pre+(i++),t:q}))}))}
 const Q={};Object.keys(QS).forEach(k=>Q[k]=flat(QS[k],k[0]));
 const WQ=flat(WORLD_Q,'w');
@@ -3208,7 +3289,8 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 let db;
 function load(){try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(!db||!db.books||!db.books.length){const b=newBook('Моя книга');db={books:[b],cur:b.id}}
- if(!db.books.find(b=>b.id===db.cur))db.cur=db.books[0].id}
+ if(!db.books.find(b=>b.id===db.cur))db.cur=db.books[0].id
+ db.books.forEach(b=>b.ents.forEach(e=>{e.rel=e.rel||{};e.links=e.links||[]}))}
 function newBook(n){return {id:uid(),name:n,w:{},ents:[]}}
 let st=0;function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){showToast('Не удалось сохранить: нет места')}sched()},300)}
 const book=()=>db.books.find(b=>b.id===db.cur);
@@ -3238,23 +3320,113 @@ function render(){
  tl.forEach(t=>tabs.append(mk('button',(ui.tab===t.k&&!ui.eid)?'on':'',{textContent:t.n,onclick:()=>{ui.tab=t.k;ui.eid=null;render()}})));
  body.replaceChildren();
  const c=mk('div','wc');body.append(c);
- if(ui.eid&&ent(ui.eid))editor(c,ent(ui.eid));
+ if(ui.eid&&ent(ui.eid)){if(ui.mode==='edit')editor(c,ent(ui.eid));else cardView(c,ent(ui.eid))}
  else if(ui.tab==='home')overview(c);
  else list(c,ui.tab);
  if(!ui.keep)body.scrollTop=0;ui.keep=false;
 }
+
+const RF={
+ char:[['clan','Клан',['clan'],'Члены'],['guild','Гильдии',['guild'],'Члены'],['home','Живёт в',['city','loc'],'Жители'],['state','Государство',['state'],'Подданные'],['gods','Почитает',['god'],'Почитатели'],['items','Владеет',['artifact'],'Владелец']],
+ mage:[['clan','Клан',['clan'],'Маги клана'],['guild','Гильдия',['guild'],'Маги гильдии'],['home','Живёт в',['city','loc'],'Маги здесь'],['state','Государство',['state'],'Маги государства'],['patron','Источник силы / покровитель',['god'],'Избранные маги'],['items','Владеет',['artifact'],'Владелец']],
+ god:[['realm','Обитель',['loc'],'Боги здесь'],['items','Связанные артефакты',['artifact'],'Связан с божеством']],
+ clan:[['seat','Расположен в',['city','loc'],'Кланы здесь'],['state','Государство',['state'],'Кланы'],['head','Глава',['char','mage'],'Возглавляет клан'],['gods','Почитает',['god'],'Кланы-почитатели']],
+ guild:[['seat','Штаб в',['city','loc'],'Гильдии здесь'],['state','Государство',['state'],'Гильдии'],['head','Глава',['char','mage'],'Возглавляет гильдию'],['patron','Покровитель',['god'],'Гильдии под покровительством']],
+ city:[['state','Государство',['state'],'Города'],['loc','Расположен в',['loc'],'Города'],['ruler','Правитель',['char','mage'],'Правит городом'],['gods','Главное божество',['god'],'Города-святыни']],
+ state:[['capital','Столица',['city'],'Столица государства'],['ruler','Правитель',['char','mage'],'Правит государством'],['loc','Расположено в',['loc'],'Государства'],['gods','Государственная вера',['god'],'Государства-последователи']],
+ loc:[['parent','Находится в',['loc','state'],'Внутри']],
+ artifact:[['place','Хранится в',['loc','city'],'Артефакты здесь'],['owner','Владелец',['char','mage','clan','guild','state'],'Владеет'],['maker','Создатель',['char','mage','god'],'Создал']]
+};
+function relIds(e,k){return ((e.rel||{})[k]||[]).filter(id=>ent(id))}
+function go(id){if(!ui.eid)ui.hist=[];else if(ui.eid!==id)(ui.hist=ui.hist||[]).push(ui.eid);ui.eid=id;ui.mode='view';ui.tab=ent(id)?ent(id).type:ui.tab;render()}
+function chip(id,onx){const x=ent(id);const b=mk('button','chip',{textContent:x?TM[x.type].ic+' '+x.name+(onx?'  ✕':''):'(удалено)',onclick:()=>{if(onx)onx();else go(id)}});return b}
+function newLinked(e,f){
+ const T=TM[f[2][0]];const n=prompt(T.add+' — как назвать?','');if(!n||!n.trim())return;
+ const x={id:uid(),type:T.k,name:n.trim(),sum:'',f:{},links:[],rel:{},notes:'',t:Date.now()};
+ book().ents.push(x);(e.rel[f[0]]=e.rel[f[0]]||[]).push(x.id);e.t=Date.now();save();render();showToast('Создано: '+x.name);
+}
+function relBox(e,edit){
+ const F=RF[e.type]||[];const b=book();const bx=mk('div','box');
+ bx.append(mk('h3','',{textContent:'🧭 Принадлежность и положение'}));
+ F.forEach(f=>{
+  const ids=relIds(e,f[0]);
+  if(!edit&&!ids.length)return;
+  bx.append(mk('div','',{textContent:f[1],style:'font-weight:700;margin:12px 0 4px'}));
+  const ch=mk('div','chips');
+  ids.forEach(id=>ch.append(chip(id,edit?()=>{e.rel[f[0]]=e.rel[f[0]].filter(z=>z!==id);save();render()}:null)));
+  if(ch.children.length)bx.append(ch);
+  if(edit){
+   const sel=mk('select');sel.append(el('option',{value:'',textContent:'＋ Добавить…'}));
+   sel.append(el('option',{value:'__new',textContent:'✨ Создать новую карточку'}));
+   f[2].forEach(tk=>{const og=el('optgroup',{label:TM[tk].n});b.ents.filter(x=>x.type===tk&&x.id!==e.id&&!ids.includes(x.id)).forEach(x=>og.append(el('option',{value:x.id,textContent:x.name})));if(og.children.length)sel.append(og)});
+   sel.onchange=()=>{if(sel.value==='__new'){newLinked(e,f);return}if(!sel.value)return;(e.rel[f[0]]=e.rel[f[0]]||[]).push(sel.value);e.t=Date.now();save();render()};
+   bx.append(sel);
+  }
+ });
+ if(!edit&&!bx.querySelector('.chips'))return null;
+ return bx;
+}
+function reverse(e){
+ const groups={};
+ book().ents.forEach(x=>{(RF[x.type]||[]).forEach(f=>{if(x.id!==e.id&&((x.rel||{})[f[0]]||[]).includes(e.id)){(groups[f[3]]=groups[f[3]]||[]).push(x.id)}})});
+ return groups;
+}
+function reBuild(x){
+ const words=x.name.trim().split(/\s+/).filter(Boolean);
+ const ps=words.map(w=>{const L=w.length;let s=w,tail=0;if(L>=5){s=w.slice(0,L-2);tail=3}else if(L===4){s=w.slice(0,3);tail=2}
+  return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(tail?'[\\p{L}]{0,'+tail+'}':'')});
+ return new RegExp(ps.join('[\\s\\-]+')+'(?![\\p{L}])','giu');
+}
+function linkify(txt,self){
+ const frag=document.createDocumentFragment();
+ const pats=book().ents.filter(x=>x.id!==self&&x.name.trim().length>=3).map(x=>({x,re:reBuild(x)}));
+ let rest=txt;
+ while(rest){
+  let best=null;
+  for(const p of pats){p.re.lastIndex=0;let m;
+   while((m=p.re.exec(rest))){const prev=m.index?rest[m.index-1]:'';if(m.index===0||!/[\p{L}\p{N}]/u.test(prev))break;if(p.re.lastIndex<=m.index)p.re.lastIndex=m.index+1}
+   if(m&&(!best||m.index<best.i||(m.index===best.i&&m[0].length>best.len)))best={i:m.index,len:m[0].length,id:p.x.id}}
+  if(!best){frag.append(document.createTextNode(rest));break}
+  if(best.i)frag.append(document.createTextNode(rest.slice(0,best.i)));
+  frag.append(mk('a','',{textContent:rest.slice(best.i,best.i+best.len),href:'#',style:'color:var(--ac);font-weight:600;text-decoration:underline;text-underline-offset:3px',onclick:ev=>{ev.preventDefault();go(best.id)}}));
+  rest=rest.slice(best.i+best.len);
+ }
+ return frag;
+}
+function cardView(c,e){
+ const T=TM[e.type];const p=prog(e);
+ const back=(ui.hist&&ui.hist.length)?ui.hist[ui.hist.length-1]:null;
+ c.append(mk('button','',{textContent:back&&ent(back)?'← '+ent(back).name:'← К списку: '+T.n,style:'margin:0 0 12px',onclick:()=>{if(back&&ent(back)){ui.hist.pop();ui.eid=back;ui.mode='view';render()}else{ui.eid=null;ui.hist=[];ui.tab=e.type;render()}}}));
+ const top=mk('div','box');
+ top.append(mk('div','',{textContent:T.ic,style:'font-size:40px;line-height:1'}),mk('h3','',{textContent:e.name,style:'font-size:24px;margin:6px 0'}),mk('div','',{textContent:T.one[0].toUpperCase()+T.one.slice(1)+(e.sum?' · '+e.sum:''),style:'font-weight:600'}),
+  mk('div','row2','',mk('button','',{textContent:'✏️ Редактировать',style:'flex:1',onclick:()=>{ui.mode='edit';render()}})));
+ c.append(top);
+ const rb=relBox(e,false);if(rb)c.append(rb);
+ const rv=reverse(e);const keys=Object.keys(rv);
+ if(keys.length){const bx=mk('div','box');bx.append(mk('h3','',{textContent:'👥 Связано с этой карточкой'}));
+  keys.forEach(k=>{bx.append(mk('div','',{textContent:k,style:'font-weight:700;margin:12px 0 4px'}));const ch=mk('div','chips');rv[k].forEach(id=>ch.append(chip(id)));bx.append(ch)});c.append(bx)}
+ if(e.links&&e.links.length){const bx=mk('div','box');bx.append(mk('h3','',{textContent:'🔗 Другие связи'}));const ch=mk('div','chips');
+  e.links.forEach(l=>{const x=ent(l.to);if(x)ch.append(mk('button','chip',{textContent:TM[x.type].ic+' '+x.name+(l.label?' — '+l.label:''),onclick:()=>go(x.id)}))});bx.append(ch);c.append(bx)}
+ const ans=mk('div','box');let any=false;
+ Q[e.type].forEach(s=>{const rows=s.qs.filter(q=>(e.f[q.id]||'').trim());if(!rows.length)return;any=true;
+  ans.append(mk('div','sec',{textContent:s.title}));
+  rows.forEach(q=>{ans.append(mk('div','',{textContent:q.t,style:'font-weight:700;margin:10px 0 4px'}));const d=mk('div','',{style:'line-height:1.55;white-space:pre-wrap'});d.append(linkify(e.f[q.id].trim(),e.id));ans.append(d)})});
+ if((e.notes||'').trim()){any=true;ans.append(mk('div','sec',{textContent:'Заметки'}));const d=mk('div','',{style:'line-height:1.55;white-space:pre-wrap'});d.append(linkify(e.notes.trim(),e.id));ans.append(d)}
+ if(any)c.append(ans);
+ else c.append(mk('div','box',{textContent:'Карточка пока пустая. Нажмите «Редактировать» и ответьте на вопросы.'}));
+}
 function addEntity(type){
  const n=prompt(TM[type].add+' — как назвать?','');
  if(!n||!n.trim())return;
- const e={id:uid(),type,name:n.trim(),sum:'',f:{},links:[],notes:'',t:Date.now()};
- book().ents.push(e);save();ui.tab=type;ui.eid=e.id;render();
+ const e={id:uid(),type,name:n.trim(),sum:'',f:{},links:[],rel:{},notes:'',t:Date.now()};
+ book().ents.push(e);save();ui.tab=type;ui.hist=[];ui.eid=e.id;ui.mode='edit';render();
 }
 function list(c,type){
  const T=TM[type];const arr=book().ents.filter(e=>e.type===type).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
  c.append(mk('button','hbtn-create',{textContent:'＋ '+T.add,style:'width:100%;margin:0 0 14px',onclick:()=>addEntity(type)}));
  if(!arr.length)c.append(mk('div','box mut',{textContent:'Здесь пока пусто. Создайте карточку — к каждой прилагается набор вопросов, которые помогут сделать «'+T.one+'» живым.'}));
  arr.forEach(e=>{const p=prog(e);
-  c.append(mk('button','item',{onclick:()=>{ui.eid=e.id;render()}},
+  c.append(mk('button','item',{onclick:()=>{go(e.id)}},
    mk('span','ic',{textContent:T.ic}),
    mk('span','tx','',mk('b','',{textContent:e.name}),mk('span','s',{textContent:e.sum||('Заполнено '+p.a+' из '+p.n)})),
    mk('span','pc','',mk('div','bar','',el('i',{style:'width:'+p.p+'%'})),mk('div','mut',{textContent:p.p+'%',style:'text-align:center;font-size:12px'}))));
@@ -3263,7 +3435,7 @@ function list(c,type){
 function linkName(id){const e=ent(id);return e?TM[e.type].ic+' '+e.name:'(удалено)'}
 function editor(c,e){
  const T=TM[e.type];const p=prog(e);
- c.append(mk('button','',{textContent:'← к списку: '+T.n,style:'margin:0 0 12px',onclick:()=>{ui.eid=null;ui.tab=e.type;render()}}));
+ c.append(mk('button','',{textContent:'← к списку: '+T.n,style:'margin:0 0 12px',onclick:()=>{ui.eid=null;ui.hist=[];ui.tab=e.type;render()}}));
  const top=mk('div','box');
  const nm=mk('input','',{type:'text',value:e.name,placeholder:'Название',style:'font-size:20px;font-weight:700',oninput:x=>{e.name=x.target.value;e.t=Date.now();save()}});
  const sm=mk('input','',{type:'text',value:e.sum||'',placeholder:'Одной строкой: кто / что это?',style:'margin-top:8px',oninput:x=>{e.sum=x.target.value;save()}});
@@ -3272,8 +3444,9 @@ function editor(c,e){
  top.append(nm,sm,mk('div','',{style:'height:10px'}),bar,pt,
   mk('div','row2','',
    mk('button','',{textContent:'🎲 Случайный вопрос',style:'flex:1',onclick:()=>randQ(e)}),
-   mk('button','',{textContent:'🗑',title:'Удалить',onclick:()=>{if(confirm('Удалить «'+e.name+'»?')){const b=book();b.ents=b.ents.filter(x=>x.id!==e.id);b.ents.forEach(x=>x.links=x.links.filter(l=>l.to!==e.id));save();ui.eid=null;render()}}})));
+   mk('button','',{textContent:'👁 Карточка',onclick:()=>{ui.mode='view';render()}}),mk('button','',{textContent:'🗑',title:'Удалить',onclick:()=>{if(confirm('Удалить «'+e.name+'»?')){const b=book();b.ents=b.ents.filter(x=>x.id!==e.id);b.ents.forEach(x=>{x.links=(x.links||[]).filter(l=>l.to!==e.id);Object.keys(x.rel||{}).forEach(k=>x.rel[k]=x.rel[k].filter(z=>z!==e.id))});save();ui.eid=null;ui.hist=[];render()}}})));
  c.append(top);
+ c.append(relBox(e,true));
  const box=mk('div','box');
  Q[e.type].forEach(s=>{
   box.append(mk('div','sec',{textContent:s.title}));
@@ -3290,18 +3463,18 @@ function editor(c,e){
 function randQ(e){
  const un=[];Q[e.type].forEach(s=>s.qs.forEach(q=>{if(!(e.f[q.id]||'').trim())un.push(q.id)}));
  if(!un.length){showToast('Все вопросы раскрыты!');return}
- ui.focus=un[Math.floor(Math.random()*un.length)];ui.keep=true;render();
+ ui.focus=un[Math.floor(Math.random()*un.length)];ui.keep=true;ui.mode='edit';render();
 }
 function linksBox(e){
  const b=book();const bx=mk('div','box');
- bx.append(mk('h3','',{textContent:'🔗 Связи'}),mk('div','mut',{textContent:'Союзники, враги, правители, жители, члены, соседи — свяжите карточки между собой.'}));
+ bx.append(mk('h3','',{textContent:'🔗 Другие связи'}),mk('div','mut',{textContent:'Союзники, враги, соседи.'}));
  const ch=mk('div','chips');
  e.links.forEach((l,i)=>ch.append(mk('button','chip',{textContent:linkName(l.to)+(l.label?' — '+l.label:'')+'  ✕',onclick:()=>{e.links.splice(i,1);save();render()}})));
  if(!e.links.length)ch.append(mk('span','mut',{textContent:'Связей пока нет'}));
  bx.append(ch);
  const back=b.ents.filter(x=>x.links.some(l=>l.to===e.id));
  if(back.length){bx.append(mk('div','mut',{textContent:'Упоминается в:',style:'margin-top:8px'}));
-  const c2=mk('div','chips');back.forEach(x=>{const l=x.links.find(l=>l.to===e.id);c2.append(mk('button','chip',{textContent:TM[x.type].ic+' '+x.name+(l.label?' — '+l.label:''),onclick:()=>{ui.eid=x.id;render()}}))});bx.append(c2)}
+  const c2=mk('div','chips');back.forEach(x=>{const l=x.links.find(l=>l.to===e.id);c2.append(mk('button','chip',{textContent:TM[x.type].ic+' '+x.name+(l.label?' — '+l.label:''),onclick:()=>{go(x.id)}}))});bx.append(c2)}
  const sel=mk('select');sel.append(el('option',{value:'',textContent:'Выберите карточку…'}));
  TYPES.forEach(t=>{const og=el('optgroup',{label:t.n});b.ents.filter(x=>x.type===t.k&&x.id!==e.id&&!e.links.some(l=>l.to===x.id)).forEach(x=>og.append(el('option',{value:x.id,textContent:x.name})));if(og.children.length)sel.append(og)});
  const lab=mk('input','',{type:'text',placeholder:'Кто он ей: союзник, враг, правитель…'});
@@ -3331,11 +3504,12 @@ function overview(c){
  WQ.forEach(s=>{wbx.append(mk('div','sec',{textContent:s.title}));s.qs.forEach(q=>{const w=mk('div','q');w.append(mk('label','',{textContent:q.t}),ta(b.w[q.id],'',v=>{b.w[q.id]=v;save()}));wbx.append(w)})});
  c.append(wbx);
 }
+function reverseAny(e){return Object.keys(reverse(e)).length>0}
 function advice(b){
  const out=[];const by=k=>b.ents.filter(e=>e.type===k);
  TYPES.forEach(t=>{if(!by(t.k).length)out.push({text:'Создайте первую карточку: '+t.one+'. Начните с одного имени — вопросы подскажут остальное.',go:()=>addEntity(t.k)})});
- by('city').filter(e=>!e.links.some(l=>ent(l.to)&&ent(l.to).type==='state')&&!b.ents.some(x=>x.type==='state'&&x.links.some(l=>l.to===e.id))).forEach(e=>out.push({text:'🏰 «'+e.name+'»: чей это город? Свяжите его с государством.',go:()=>{ui.eid=e.id;render()}}));
- by('char').filter(e=>!e.links.length&&!b.ents.some(x=>x.links.some(l=>l.to===e.id))).forEach(e=>out.push({text:'🧙 «'+e.name+'» ни с кем не связан. Кто его любит, кто ненавидит, где он живёт?',go:()=>{ui.eid=e.id;render()}}));
+ by('city').filter(e=>!relIds(e,'state').length&&!b.ents.some(x=>x.type==='state'&&relIds(x,'capital').includes(e.id))).forEach(e=>out.push({text:'🏰 «'+e.name+'»: чей это город? Свяжите его с государством.',go:()=>{go(e.id)}}));
+ by('char').filter(e=>!Object.keys(e.rel||{}).some(k=>relIds(e,k).length)&&!e.links.length&&!reverseAny(e)).forEach(e=>out.push({text:'🧙 «'+e.name+'» ни с кем не связан. Кто его любит, кто ненавидит, где он живёт?',go:()=>{go(e.id)}}));
  b.ents.map(e=>({e,p:prog(e)})).filter(x=>x.p.p<35).sort((a,b2)=>b2.p.p-a.p.p).forEach(x=>out.push({text:TM[x.e.type].ic+' «'+x.e.name+'» раскрыт лишь на '+x.p.p+'% — ответьте ещё на пару вопросов.',go:()=>{ui.eid=x.e.id;randQ(x.e)}}));
  return out;
 }
@@ -3346,6 +3520,7 @@ function mdBook(b){
  if(wa.length)o+='## О мире\n\n'+wa.join('\n')+'\n';
  TYPES.forEach(t=>{const arr=b.ents.filter(e=>e.type===t.k);if(!arr.length)return;o+='## '+t.n+'\n\n';
   arr.forEach(e=>{o+='### '+e.name+'\n\n';if(e.sum)o+='_'+e.sum+'_\n\n';
+   (RF[e.type]||[]).forEach(f=>{const ns=(((e.rel||{})[f[0]])||[]).map(id=>b.ents.find(z=>z.id===id)).filter(Boolean).map(z=>z.name);if(ns.length)o+='**'+f[1]+':** '+ns.join(', ')+'\n\n'});
    Q[e.type].forEach(s=>{const r=s.qs.filter(q=>(e.f[q.id]||'').trim());if(r.length){o+='#### '+s.title+'\n\n';r.forEach(q=>o+='**'+q.t+'**\n\n'+e.f[q.id].trim()+'\n\n')}});
    if(e.links.length){o+='#### Связи\n\n';e.links.forEach(l=>{const x=b.ents.find(z=>z.id===l.to);if(x)o+='- '+x.name+(l.label?' — '+l.label:'')+'\n'});o+='\n'}
    if((e.notes||'').trim())o+='#### Заметки\n\n'+e.notes.trim()+'\n\n'});

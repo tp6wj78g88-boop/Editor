@@ -225,11 +225,210 @@
     html,body{height:auto;background:#fff}body{display:block;padding:0}
     #wrap{overflow:visible;background:#fff}#paper,#guides{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
+
+/* ===== Спокойное оформление (по умолчанию). Неон включается в ⚙️ → Оформление ===== */
+html{--bg:#f2f2f7;--sf:#fff;--sf2:#f0f0f5;--ink:#1c1c1e;--mut:#6e6e73;--ln:rgba(60,60,67,.16);--ac:#007aff;--acs:rgba(0,122,255,.12);--bar:rgba(255,255,255,.88);--sh:0 10px 30px rgba(0,0,0,.16);--sh2:0 1px 3px rgba(0,0,0,.08),0 1px 1px rgba(0,0,0,.04)}
+html.dark{--bg:#000;--sf:#1c1c1e;--sf2:#2c2c2e;--ink:#f2f2f7;--mut:#9a9aa0;--ln:rgba(255,255,255,.14);--ac:#0a84ff;--acs:rgba(10,132,255,.24);--bar:rgba(28,28,30,.88);--sh:0 10px 30px rgba(0,0,0,.6);--sh2:0 1px 3px rgba(0,0,0,.5)}
+html body:not(.neon){background:var(--bg)}
+html body:not(.neon) button,html body:not(.neon) input[type=color]{border:0;background:var(--sf2);color:var(--ink);border-radius:12px;box-shadow:none;text-shadow:none}
+html body:not(.neon) button.on{background:var(--acs);color:var(--ac);border:0}
+html body:not(.neon) #bar1{background:var(--bar);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--ln);box-shadow:none;padding:6px 8px;gap:2px}
+html body:not(.neon) #bar1 button{background:transparent;color:var(--ink);border:0;border-radius:14px;box-shadow:none;text-shadow:none;font-size:19px}
+html body:not(.neon) #bar1 button:active,html body:not(.neon) #bar1 button.on{background:var(--acs);border:0;box-shadow:none;text-shadow:none}
+html body:not(.neon) #bar2{background:var(--bar);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--ln);border-radius:26px;box-shadow:var(--sh);padding:6px}
+html body:not(.neon) #bar2 button{background:transparent;color:var(--ink);border:0;border-radius:14px;box-shadow:none;text-shadow:none}
+html body:not(.neon) #bar2 button:active,html body:not(.neon) #bar2 button.on{background:var(--acs);color:var(--ac);border:0;box-shadow:none;text-shadow:none}
+html body:not(.neon) #toolBtn,html body:not(.neon) #toolList button{border-left:0;position:relative}
+html body:not(.neon) #toolBtn{background:var(--sf2)}
+html body:not(.neon) #toolBtn::before,html body:not(.neon) #toolList button.t::before{content:'';position:absolute;left:6px;bottom:5px;width:7px;height:7px;border-radius:50%;background:var(--tc,transparent)}
+html body:not(.neon) #toolBtn::after{color:var(--mut)}
+html body:not(.neon) #toolList{border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+html body:not(.neon) #done{background:#34c759;color:#fff;border:0;box-shadow:none;text-shadow:none}
+html body:not(.neon) #done:active{background:#2aa84a;box-shadow:none}
+html body:not(.neon) #wrap{background:var(--bg);padding:10px}
+html body:not(.neon) #page{border-radius:18px;box-shadow:var(--sh2)}
+html body:not(.neon) #paper,html body:not(.neon) #guides{border-radius:18px}
+html body:not(.neon) #status{background:var(--bg);color:var(--mut);border-bottom:0;text-shadow:none;text-align:center}
+html body:not(.neon) #text{color:#1c1c1e;text-shadow:none;caret-color:var(--ac)}
+html body:not(.neon) #text h1,html body:not(.neon) #text h2,html body:not(.neon) #text h3,html body:not(.neon) #text b,html body:not(.neon) #text strong{color:inherit;text-shadow:none}
+html body:not(.neon) #text.empty::before{color:var(--mut);text-shadow:none}
+html body:not(.neon) #pop,html body:not(.neon) #tmenu,html body:not(.neon) .card{background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:20px;box-shadow:var(--sh)}
+html body:not(.neon) .sty{background:var(--sf2);border:0;border-radius:10px}
+html body:not(.neon) .sty.sel{outline:2px solid var(--ac);border:0;box-shadow:none}
+html body:not(.neon) .sw{border:2px solid var(--sf);box-shadow:0 0 0 1px var(--ln)}
+html body:not(.neon) .sw.sel{outline:3px solid var(--ac);outline-offset:1px;box-shadow:0 0 0 1px var(--ln)}
+html body:not(.neon) .th-btn{background:var(--sf2);border:0;border-radius:50%}
+html body:not(.neon) .th-btn.sel{box-shadow:0 0 0 2px var(--ac)}
+html body:not(.neon) #pop input[type=color],html body:not(.neon) #tmenu input[type=color]{background:var(--sf2);border:0}
+html body:not(.neon) .trow button{background:var(--sf2);color:var(--ink);border:0;border-radius:12px;box-shadow:none;text-shadow:none}
+html body:not(.neon) .trow button:active,html body:not(.neon) .trow button.on{background:var(--acs);color:var(--ac);border:0;box-shadow:none;text-shadow:none}
+html body:not(.neon) .trow select,html body:not(.neon) .trow input[type=number]{background:var(--sf2);color:var(--ink);border:0;border-radius:12px;text-shadow:none}
+html body:not(.neon) #tstat{color:var(--mut);text-shadow:none}
+html body:not(.neon) #modal{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html body:not(.neon) #modal.low{background:transparent}
+html body:not(.neon) .card{padding:18px}
+html body:not(.neon) .card button{background:var(--sf2);color:var(--ink);border:0;border-radius:12px;box-shadow:none;text-shadow:none}
+html body:not(.neon) .card button:active,html body:not(.neon) .card button.on{background:var(--acs);color:var(--ac);border:0;box-shadow:none;text-shadow:none}
+html body:not(.neon) .card h3{color:var(--ink);text-shadow:none;border-bottom:1px solid var(--ln);font-size:19px}
+html body:not(.neon) .card h3 button{background:var(--sf2);color:var(--ac);border:0;box-shadow:none;text-shadow:none;border-radius:12px}
+html body:not(.neon) .card h4{color:var(--mut);text-shadow:none}
+html body:not(.neon) .card input[type=text],html body:not(.neon) .card input[type=email],html body:not(.neon) .card input[type=password],html body:not(.neon) .card textarea,html body:not(.neon) .card select{background:var(--sf2);color:var(--ink);border:1px solid transparent;border-radius:12px;box-shadow:none}
+html body:not(.neon) .card input:focus,html body:not(.neon) .card textarea:focus,html body:not(.neon) .card select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+html body:not(.neon) .card label{color:var(--ink)}
+html body:not(.neon) .row{border-bottom:1px solid var(--ln)}
+html body:not(.neon) .row .nm{color:var(--ink);text-shadow:none}
+html body:not(.neon) .row.cur .nm{color:var(--ac);text-shadow:none}
+html body:not(.neon) .muted,html body:not(.neon) .srow b{color:var(--mut);text-shadow:none}
+html body:not(.neon) .err{color:#ff3b30;text-shadow:none}
+html body:not(.neon) .card pre{background:var(--sf2);border:0;color:var(--ink)}
+html body:not(.neon) .tile{background:var(--sf2);color:var(--ink);border:0;border-radius:14px}
+html body:not(.neon) .tile.sel{outline:2px solid var(--ac);border:0;color:var(--ink);box-shadow:none}
+html body:not(.neon) .tile i{border:1px solid var(--ln)}
+html body:not(.neon) #sbar{background:var(--bar);border-bottom:1px solid var(--ln);box-shadow:none}
+html body:not(.neon) #sbar button,html body:not(.neon) #sbar select{background:var(--sf2);color:var(--ink);border:0;border-radius:10px;box-shadow:none;text-shadow:none}
+html body:not(.neon) #home{background:var(--bg);color:var(--ink)}
+html body:not(.neon) .hwrap h1{color:var(--ink);text-shadow:none;font-size:34px;font-weight:700}
+html body:not(.neon) .hwrap .muted{color:var(--mut);text-shadow:none}
+html body:not(.neon) .hwrap h2{color:var(--mut);text-shadow:none;border-bottom:0;font-size:13px}
+html body:not(.neon) .hbtn-create{background:var(--ac);color:#fff;border:0;border-radius:18px;box-shadow:0 8px 20px rgba(0,122,255,.3);text-shadow:none}
+html body:not(.neon) .hbtn-create:active{transform:scale(.98);box-shadow:0 4px 10px rgba(0,122,255,.3)}
+html body:not(.neon) .create-card{background:var(--sf);border:0;border-radius:18px;box-shadow:var(--sh2)}
+html body:not(.neon) .create-card h4{color:var(--ink);text-shadow:none}
+html body:not(.neon) .create-card p{color:var(--mut);opacity:1}
+html body:not(.neon) .create-card .fmts button{background:var(--sf2);color:var(--ink);border:0;border-radius:999px;box-shadow:none}
+html body:not(.neon) .create-card .fmts button:active{background:var(--acs);color:var(--ac);box-shadow:none}
+html body:not(.neon) .hbtn{background:var(--sf);color:var(--ink);border:0;border-radius:16px;box-shadow:var(--sh2);text-shadow:none}
+html body:not(.neon) .hbtn:active{background:var(--acs);color:var(--ac);box-shadow:none;text-shadow:none}
+html body:not(.neon) .tiles.big .tile{background:var(--sf);color:var(--ink);border:0;border-radius:18px;box-shadow:var(--sh2)}
+html body:not(.neon) .tiles.big .tile span{text-shadow:none}
+html body:not(.neon) .tiles.big .tile:active,html body:not(.neon) .tiles.big .tile:hover{background:var(--acs);color:var(--ink);box-shadow:none}
+html body:not(.neon) .hwrap .row{background:var(--sf);border:0;border-radius:16px;box-shadow:var(--sh2)}
+html body:not(.neon) .hwrap .row .nm{color:var(--ink);text-shadow:none}
+html body:not(.neon) .hwrap .row .muted{color:var(--mut);text-shadow:none}
+html body:not(.neon) .hwrap .row button{background:var(--sf2);color:var(--ac);border:0;box-shadow:none;text-shadow:none;border-radius:10px}
+html body:not(.neon) .hwrap .row button.nm{background:none;color:var(--ink)}
+html body:not(.neon) #liveStats{background:var(--bar);color:var(--mut);border:1px solid var(--ln);box-shadow:var(--sh2);text-shadow:none}
+html body:not(.neon) #zenExit{background:var(--bar);border:1px solid var(--ln);color:var(--ink);box-shadow:none}
+html body:not(.neon) #toast{background:rgba(28,28,30,.92);color:#fff;border:0;box-shadow:var(--sh);text-shadow:none}
+html body:not(.neon) #textInputBox{background:var(--sf);border:1px solid var(--ln);border-radius:18px;box-shadow:var(--sh)}
+html body:not(.neon) #canvasTextarea{background:var(--sf2);color:var(--ink);border:0;text-shadow:none;border-radius:12px}
+html body:not(.neon) #homeSearch{background:var(--sf);color:var(--ink);border:0;border-radius:14px;box-shadow:var(--sh2)}
+html body:not(.neon) #homeSearch:focus{box-shadow:0 0 0 3px var(--acs)}
+html body:not(.neon) .folder-tab{background:var(--sf);color:var(--ink);border:0;border-radius:999px;box-shadow:var(--sh2)}
+html body:not(.neon) .folder-tab.active{background:var(--ac);color:#fff;box-shadow:none;text-shadow:none}
+html body:not(.neon) .star-btn.pinned{color:#ff9f0a;text-shadow:none}
+html body:not(.neon) .folder-badge{background:var(--sf2);color:var(--mut);border:0}
+html body:not(.neon) .folder-badge:hover{color:var(--ac);border:0}
+html body:not(.neon) button.palm-on{background:rgba(52,199,89,.16)!important;color:#34c759!important;border-color:transparent!important;box-shadow:none!important;text-shadow:none!important}
+html body:not(.neon) #rulerBtn{background:var(--sf);color:var(--ink);border:1px solid var(--ln);box-shadow:var(--sh);text-shadow:none}
+html body:not(.neon) #rulerBtn.on{background:var(--acs);color:var(--ac);box-shadow:var(--sh)}
+@media print{html body:not(.neon) #wrap{padding:0}html body:not(.neon) #page{border-radius:0;box-shadow:none}}
+
+/* ===== 3D: объёмное современное оформление ===== */
+html{--b1:#ffffff;--b2:#e8ecf4;--hi:rgba(255,255,255,.95);--sd:rgba(28,44,92,.20);--g1:#4aa3ff;--g2:#0a6cf0;--bg1:#eef1f8;--bg2:#d5ddec;--raise:0 1px 0 var(--hi) inset,0 -1px 0 rgba(0,0,0,.06) inset,0 1px 2px var(--sd),0 8px 18px -6px var(--sd);--press:0 3px 7px rgba(10,20,50,.28) inset,0 1px 0 var(--hi);--lift:0 1px 0 var(--hi) inset,0 2px 4px var(--sd),0 18px 40px -10px var(--sd),0 40px 70px -30px var(--sd)}
+html.dark{--b1:#3d3f46;--b2:#25262b;--hi:rgba(255,255,255,.14);--sd:rgba(0,0,0,.65);--g1:#3d95ff;--g2:#0a62d8;--bg1:#1b1c22;--bg2:#08080b}
+html body:not(.neon){background:radial-gradient(120% 90% at 20% 0%,var(--bg1),var(--bg2)) fixed}
+html body:not(.neon) #wrap,html body:not(.neon) #status,html body:not(.neon) #home{background:transparent}
+html body:not(.neon) #home{background:radial-gradient(120% 90% at 20% 0%,var(--bg1),var(--bg2))}
+html body:not(.neon) button,html body:not(.neon) input[type=color]{background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:var(--raise);transition:transform .12s ease,box-shadow .12s ease}
+html body:not(.neon) button:active{transform:translateY(1px) scale(.97);box-shadow:var(--press)}
+html body:not(.neon) button.on{background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 4px 10px rgba(10,100,240,.45),0 10px 20px -8px rgba(10,100,240,.6)}
+html body:not(.neon) #bar1{background:linear-gradient(180deg,var(--b1),var(--b2));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:0;box-shadow:0 1px 0 var(--hi) inset,0 6px 22px -6px var(--sd);padding:8px 10px;gap:6px}
+html body:not(.neon) #bar1 button{background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:var(--raise);border-radius:14px}
+html body:not(.neon) #bar1 button:active{background:linear-gradient(180deg,var(--b2),var(--b1));box-shadow:var(--press)}
+html body:not(.neon) #bar1 button.on{background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 4px 10px rgba(10,100,240,.45)}
+html body:not(.neon) #bar2{background:linear-gradient(180deg,var(--b1),var(--b2));border:0;border-radius:28px;box-shadow:var(--lift);padding:7px;gap:7px}
+html body:not(.neon) #bar2 button{background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:var(--raise);border-radius:15px}
+html body:not(.neon) #bar2 button:active{background:linear-gradient(180deg,var(--b2),var(--b1));box-shadow:var(--press);color:var(--ac)}
+html body:not(.neon) #bar2 button.on{background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 4px 10px rgba(10,100,240,.45)}
+html body:not(.neon) #toolBtn::before,html body:not(.neon) #toolList button.t::before{box-shadow:0 0 0 2px var(--b1),0 1px 3px var(--sd)}
+html body:not(.neon) #toolList{border:0;background:rgba(0,0,0,.05);border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.14) inset;padding:5px}
+html body:not(.neon) #done{background:linear-gradient(180deg,#54e07a,#1fa84a);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 4px 12px rgba(30,170,70,.5)}
+html body:not(.neon) #page{border-radius:20px;box-shadow:var(--lift);margin-top:6px;margin-bottom:14px}
+html body:not(.neon) #paper,html body:not(.neon) #guides{border-radius:20px}
+html body:not(.neon) #wrap{padding:14px 12px}
+html body:not(.neon) #pop,html body:not(.neon) #tmenu,html body:not(.neon) .card{background:linear-gradient(180deg,var(--b1),var(--b2));border:0;border-radius:24px;box-shadow:var(--lift)}
+html body:not(.neon) .card h3{border-bottom:1px solid rgba(0,0,0,.08);box-shadow:0 1px 0 var(--hi)}
+html body:not(.neon) .card input[type=text],html body:not(.neon) .card input[type=email],html body:not(.neon) .card input[type=password],html body:not(.neon) .card textarea,html body:not(.neon) .card select,html body:not(.neon) #pop input[type=range]{background:var(--sf2);box-shadow:0 2px 5px rgba(10,20,50,.18) inset,0 1px 0 var(--hi);border-radius:12px}
+html body:not(.neon) .sty{background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:var(--raise);border-radius:12px}
+html body:not(.neon) .sty.sel{outline:0;box-shadow:0 0 0 2px var(--ac),var(--raise)}
+html body:not(.neon) .sw{border:2px solid var(--b1);box-shadow:0 1px 0 var(--hi) inset,0 3px 6px var(--sd);transition:transform .12s}
+html body:not(.neon) .sw:active{transform:scale(.9)}
+html body:not(.neon) .th-btn{background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:var(--raise)}
+html body:not(.neon) .th-btn.sel{box-shadow:0 0 0 2px var(--ac),var(--raise)}
+html body:not(.neon) .trow button,html body:not(.neon) .card button,html body:not(.neon) #sbar button,html body:not(.neon) #sbar select,html body:not(.neon) .create-card .fmts button{background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:var(--raise)}
+html body:not(.neon) .trow button.on,html body:not(.neon) .card button.on{background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff}
+html body:not(.neon) .trow button:active,html body:not(.neon) .card button:active{box-shadow:var(--press);background:linear-gradient(180deg,var(--b2),var(--b1))}
+html body:not(.neon) #sbar{background:linear-gradient(180deg,var(--b1),var(--b2));border:0;box-shadow:0 6px 20px -6px var(--sd)}
+html body:not(.neon) .tile{background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:var(--raise)}
+html body:not(.neon) .tile.sel{outline:0;box-shadow:0 0 0 2px var(--ac),var(--raise)}
+html body:not(.neon) .hbtn-create{background:linear-gradient(180deg,var(--g1),var(--g2));box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -2px 0 rgba(0,0,0,.15) inset,0 10px 22px -4px rgba(10,100,240,.55),0 22px 40px -16px rgba(10,100,240,.5);border-radius:20px}
+html body:not(.neon) .hbtn-create:active{box-shadow:0 3px 8px rgba(0,30,100,.4) inset}
+html body:not(.neon) .create-card,html body:not(.neon) .hbtn,html body:not(.neon) .hwrap .row,html body:not(.neon) .tiles.big .tile,html body:not(.neon) .folder-tab,html body:not(.neon) #homeSearch{background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:var(--raise)}
+html body:not(.neon) .create-card,html body:not(.neon) .hwrap .row,html body:not(.neon) .tiles.big .tile{border-radius:20px;box-shadow:var(--lift);transition:transform .15s ease,box-shadow .15s ease}
+html body:not(.neon) .hwrap .row:hover,html body:not(.neon) .tiles.big .tile:hover{transform:translateY(-3px)}
+html body:not(.neon) .tiles.big .tile:active{transform:translateY(0) scale(.98);box-shadow:var(--press)}
+html body:not(.neon) .folder-tab.active{background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff;box-shadow:0 4px 12px rgba(10,100,240,.45)}
+html body:not(.neon) #homeSearch{box-shadow:0 2px 5px rgba(10,20,50,.18) inset,0 1px 0 var(--hi);background:var(--sf2)}
+html body:not(.neon) #liveStats,html body:not(.neon) #zenExit,html body:not(.neon) #rulerBtn,html body:not(.neon) #textInputBox{background:linear-gradient(180deg,var(--b1),var(--b2));border:0;box-shadow:var(--lift)}
+html body:not(.neon) #toast{background:linear-gradient(180deg,#3a3a40,#1c1c20);box-shadow:var(--lift)}
+html body:not(.neon) .hwrap .row button{background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:var(--raise)}
+html body:not(.neon) .hwrap .row button.nm{background:none;box-shadow:none}
+
+/* ===== Режим «Книга и мир» ===== */
+#world{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;overflow:hidden;color:var(--ink,#1c1c1e);background:radial-gradient(120% 90% at 20% 0%,var(--bg1,#eef1f8),var(--bg2,#d5ddec));font-family:-apple-system,Helvetica,sans-serif;padding-top:env(safe-area-inset-top)}
+#world.show{display:flex}
+body.neon #world{--sf:#0f131f;--sf2:#151b2b;--ink:#cfeaff;--mut:#6fa0c8;--ac:#00c8ff;--ln:rgba(0,140,255,.35);--b1:#151b2b;--b2:#0b0f1a;--bg1:#0b0f1a;--bg2:#05070c;--hi:rgba(0,200,255,.15);--sd:rgba(0,0,0,.6)}
+#world .wh{display:flex;align-items:center;gap:8px;padding:10px 12px;flex:none}
+#world .wh h1{flex:1;margin:0;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#world .wh button{min-height:40px;padding:4px 12px;font-size:16px}
+#world .wt{display:flex;gap:8px;padding:2px 12px 10px;overflow-x:auto;flex:none;-webkit-overflow-scrolling:touch}
+#world .wt button{flex:none;white-space:nowrap;border-radius:999px;min-height:38px;padding:4px 14px;font-size:15px}
+#world .wb{flex:1;overflow:auto;padding:4px 12px calc(40px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#world .wc{max-width:760px;margin:0 auto}
+#world .box{background:var(--sf,#fff);border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 1px 0 var(--hi,#fff) inset,0 2px 4px var(--sd,rgba(0,0,0,.15)),0 16px 34px -14px var(--sd,rgba(0,0,0,.2))}
+#world h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#6e6e73);margin:18px 4px 8px}
+#world h3{margin:0 0 8px;font-size:17px}
+#world .q{margin:0 0 16px}
+#world .q label{display:block;font-size:15px;font-weight:600;line-height:1.35;margin:0 0 6px}
+#world textarea,#world input[type=text],#world select{width:100%;font:inherit;font-size:16px;color:var(--ink,#1c1c1e);background:var(--sf2,#f0f0f5);border:0;border-radius:12px;padding:10px 12px;box-shadow:0 2px 5px rgba(10,20,50,.16) inset;outline:0;resize:none}
+#world textarea{min-height:64px;line-height:1.45;overflow:hidden}
+#world textarea:focus,#world input:focus,#world select:focus{box-shadow:0 2px 5px rgba(10,20,50,.16) inset,0 0 0 3px var(--acs,rgba(0,122,255,.25))}
+#world .sec{font-size:14px;font-weight:700;color:var(--ac,#007aff);margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--ln,rgba(0,0,0,.1))}
+#world .mut{color:var(--mut,#6e6e73);font-size:14px}
+#world .bar{height:8px;border-radius:99px;background:var(--sf2,#eee);box-shadow:0 1px 3px rgba(0,0,0,.2) inset;overflow:hidden}
+#world .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7592a4,#8fae98)}
+#world .item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin:0 0 10px;border-radius:18px;min-height:64px}
+#world .item .ic{font-size:26px;flex:none}
+#world .item .tx{flex:1;min-width:0}
+#world .item b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#world .item span.s{display:block;font-size:13px;color:var(--mut,#6e6e73);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#world .item .pc{flex:none;width:58px}
+#world .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+#world .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;min-height:34px;font-size:14px}
+#world .row2{display:flex;gap:8px;align-items:center;margin:8px 0}
+#world .row2>*{min-width:0}
+#world .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#world .stat{text-align:center;padding:12px 6px;border-radius:16px;background:var(--sf2,#f0f0f5);box-shadow:0 2px 5px rgba(10,20,50,.12) inset}
+#world .stat b{display:block;font-size:24px}
+#world .tip{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 14px;border-radius:14px;font-size:15px;min-height:44px}
+
+/* ===== «Фокус»: приглушённая средняя тональность (не светлая и не тёмная) ===== */
+html{--bg:#c9cdc5;--sf:#e2e3db;--sf2:#d4d7ce;--ink:#34332f;--mut:#6b6d65;--ln:rgba(60,64,52,.2);--ac:#5f7a8c;--acs:rgba(95,122,140,.2);--bar:rgba(212,215,206,.92);--b1:#e3e4dc;--b2:#d2d5cb;--hi:rgba(255,255,255,.45);--sd:rgba(50,56,44,.26);--g1:#7592a4;--g2:#587386;--bg1:#d3d6ce;--bg2:#bec3b9;--sh:0 10px 30px rgba(50,56,44,.22);--sh2:0 1px 3px rgba(50,56,44,.16)}
+html.dark{--bg:#17181a;--sf:#222427;--sf2:#2b2d31;--ink:#dcdcd6;--mut:#8f9188;--ln:rgba(255,255,255,.1);--ac:#7d9bb0;--acs:rgba(125,155,176,.22);--bar:rgba(30,32,35,.92);--b1:#34363a;--b2:#25272a;--hi:rgba(255,255,255,.09);--sd:rgba(0,0,0,.6);--g1:#6a889c;--g2:#4b667a;--bg1:#1c1d20;--bg2:#0d0e10}
+html body:not(.neon) #text{color:#34332f}
+html body:not(.neon) button.on,html body:not(.neon) #bar1 button.on,html body:not(.neon) #bar2 button.on,html body:not(.neon) .trow button.on,html body:not(.neon) .card button.on,html body:not(.neon) .folder-tab.active{color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 3px 8px rgba(60,80,95,.35)}
+html body:not(.neon) #done{background:linear-gradient(180deg,#8fae98,#6e8f79);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 3px 8px rgba(70,100,80,.35)}
+html body:not(.neon) .hbtn-create{box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 -2px 0 rgba(0,0,0,.1) inset,0 8px 18px -4px rgba(60,80,95,.4)}
+html body:not(.neon) .hbtn-create:active{box-shadow:0 3px 8px rgba(30,50,65,.4) inset}
+html body:not(.neon) #toast{background:linear-gradient(180deg,#4b4d47,#383a35)}
+html body:not(.neon) .bar i,html body:not(.neon) #world .bar i{background:linear-gradient(90deg,#7592a4,#8fae98)}
 </style>
 </head>
 <body>
 <div id="bar1">
   <button id="homeBtn">🏠</button>
+  <button id="worldBtn" title="Книга и мир">📖</button>
   <button id="docsBtn">📚</button>
   <button id="accBtn">☁️</button>
   <button id="open">📂</button>
@@ -307,6 +506,7 @@
 </div>
 <div id="home" class="show"></div>
 <div id="liveStats" title="Статистика текста">0 слов · 0 зн.</div>
+<div id="world"></div>
 <div id="modal"><div class="card" id="card"></div></div>
 <script>
 /* ====== НАСТРОЙКА ОБЛАКА ======
@@ -339,7 +539,7 @@ function clean(h){
 }
 
 /* ====== РАЗМЕТКА СТРАНИЦЫ ====== */
-const DEF={bg:'none',cell:24,col:'#1a2a4a',paper:'#000000',fmt:'screen',guides:false,margin:14,marg:false,pgb:false,lh:1.5,snap:false};
+const DEF={bg:'none',cell:24,col:'#cfccbd',paper:'#e8e5da',fmt:'screen',guides:false,margin:14,marg:false,pgb:false,lh:1.5,snap:false};
 let layout={...DEF};
 const CCDEF={b:100,c:100,s:100,h:0,w:0,g:0,i:0};
 function filterStr(o){
@@ -442,7 +642,7 @@ function applyLayout(){
   applyColor();
   page.style.maxWidth=f[0]+'px';
   paper.style.backgroundColor=L.paper;
-  ed.style.color=isDarkPaper()?'#00f0ff':'';
+  ed.style.color=isDarkPaper()?(document.body.classList.contains('neon')?'#00f0ff':'#ececf0'):'';
   const b=bgCss(L.bg,L.cell,L.col);
   paper.style.backgroundImage=b.img.length?b.img.join(','):'none';
   paper.style.backgroundSize=b.size.join(',');
@@ -461,6 +661,7 @@ let curId=localStorage.wr_cur,syncTxt='💾 на устройстве',saveT=nul
 function setSync(t){syncTxt=t;showStatus()}
 function showStatus(){$('status').textContent=(docs[curId]?docs[curId].name:'')+' · '+syncTxt}
 function persist(){
+  try{if(window.wrAfterPersist)window.wrAfterPersist()}catch(_){}
   try{localStorage.wr_docs=JSON.stringify(docs);localStorage.wr_cur=curId}
   catch(e){setSync('⚠ память устройства заполнена')}
 }
@@ -479,7 +680,7 @@ function flush(){
 }
 function createDoc(name,o){
   o=o||{};const id=uid();
-  docs[id]={id,name:name||'Без названия',text:o.text||'',html:o.html!=null?o.html:toHtml(o.text||''),strokes:o.strokes||'[]',layout:o.layout||{...DEF},type:o.type||'text',sheet:o.sheet||'',ext:o.ext||'',updated:Date.now()};
+  docs[id]={id,name:name||'Без названия',text:o.text||'',html:o.html!=null?o.html:toHtml(o.text||''),strokes:o.strokes||'[]',layout:o.layout||{...DEF},type:o.type||'text',sheet:o.sheet||'',ext:o.ext||'',updated:Date.now(),created:Date.now()};
   return id;
 }
 function updateEmpty(){ed.classList.toggle('empty',!(ed.textContent||'').trim()&&!ed.querySelector('img,table,hr'))}
@@ -496,6 +697,7 @@ function loadDoc(id){
   }
   ed.innerHTML=clean(d.html!=null?d.html:toHtml(d.text));
   layout=Object.assign({},DEF,d.layout||{});
+  if((layout.paper==='#000000'&&layout.col==='#1a2a4a')||(layout.paper==='#ffffff'&&layout.col==='#d6dbe6')){layout.paper=DEF.paper;layout.col=DEF.col}
   try{strokes=JSON.parse(d.strokes||'[]')}catch(_){strokes=[]}
   strokes.forEach((s,i)=>{if(!s.id&&!s.clear&&!s.del)s.id='o'+i});
   redoS=[];baseDirty=true;updUndo();applyLayout();updateEmpty();resize();redraw();
@@ -515,8 +717,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 
 /* ====== ИНСТРУМЕНТЫ И ПЕРЬЯ ====== */
 const TOOLS={
-  pen:{color:'#00f0ff',size:3,style:'neon'},
-  pencil:{color:'#70d6ff',size:3,style:'hb'},
+  pen:{color:'#111111',size:3,style:'solid'},
+  pencil:{color:'#444444',size:3,style:'hb'},
   marker:{color:'#0050d0',size:9,style:'round'},
   hl:{color:'#ffe600',size:18,style:'flat'},
   eraser:{color:'#000000',size:14,style:'pixel'},
@@ -586,7 +788,7 @@ function renderStroke(g,s){
   }
   if(k==='text'){
     g.save();g.font='bold '+(sz||24)+'px '+(s.font||'-apple-system,Helvetica,sans-serif');
-    g.fillStyle=s.color;g.shadowColor=s.color;g.shadowBlur=(sz||24)*0.45;
+    g.fillStyle=s.color;if(NEON.includes(s.color)){g.shadowColor=s.color;g.shadowBlur=(sz||24)*0.45}
     (s.text||'').split('\n').forEach((l,i)=>g.fillText(l,P[0][0],P[0][1]+(sz||24)+i*(sz||24)*1.25));
     g.restore();return;
   }
@@ -788,11 +990,11 @@ cv.addEventListener('pointermove',e=>{
 let lastBtn=null;
 const TICON={pen:'🖊',pencil:'✏️',marker:'🖍',hl:'🟨',eraser:'🧽',ink:'✍️'};
 /* ====== РАСШИРЕННЫЕ ИНСТРУМЕНТЫ (ТЕКСТ НА ХОЛСТ, ЖЕСТЫ, ФИГУРЫ) ====== */
-TOOLS.text={color:'#00f0ff',size:28,style:'sans'};
+TOOLS.text={color:'#111111',size:28,style:'sans'};
 TICON.text='🔤';
-TOOLS.arrow={color:'#00f0ff',size:4,style:'solid'};
-TOOLS.rect={color:'#00f0ff',size:4,style:'solid'};
-TOOLS.circle={color:'#00f0ff',size:4,style:'solid'};
+TOOLS.arrow={color:'#111111',size:4,style:'solid'};
+TOOLS.rect={color:'#111111',size:4,style:'solid'};
+TOOLS.circle={color:'#111111',size:4,style:'solid'};
 TICON.arrow='↗️';
 TICON.rect='⬜';
 TICON.circle='⭕';
@@ -942,26 +1144,30 @@ async function restoreFromZip(file){
 }
 
 /* Неоновые темы оформления */
-function applyNeonTheme(th){
-  localStorage.wr_neon_theme=th;
-  document.body.classList.remove('theme-retrowave','theme-matrix');
-  if(th==='retrowave')document.body.classList.add('theme-retrowave');
-  else if(th==='matrix')document.body.classList.add('theme-matrix');
-  showToast('Тема: '+th);
+function applyNeonTheme(th,quiet){
+  localStorage.wr_look=th;
+  const cl=document.body.classList;
+  cl.remove('theme-retrowave','theme-matrix','neon');
+  if(th==='retrowave')cl.add('neon','theme-retrowave');
+  else if(th==='matrix')cl.add('neon','theme-matrix');
+  else if(th==='cyberpunk')cl.add('neon');
+  applyLayout();
+  if(!quiet)showToast('Оформление: '+({clean:'спокойное',cyberpunk:'неон «Киберпанк»',retrowave:'неон «Ретровейв»',matrix:'неон «Матрица»'})[th]);
 }
-if(localStorage.wr_neon_theme)applyNeonTheme(localStorage.wr_neon_theme);
+applyNeonTheme(localStorage.wr_look||'clean',true);
 
 /* Меню дополнительных инструментов (⚙️) */
 function renderExtra(){
   if(modalMode!=='extra')return;
   const card=$('card');card.replaceChildren(head('Инструменты и настройки'));
 
-  card.append(el('h4',{textContent:'🎨 Неоновая цветовая схема'}));
+  card.append(el('h4',{textContent:'🎨 Оформление'}));
   const thRow=el('div',{className:'row',style:'gap:8px;flex-wrap:wrap'});
   thRow.append(
-    el('button',{textContent:'💙 Киберпанк (Синий/Жёлтый)',onclick:()=>applyNeonTheme('cyberpunk')}),
-    el('button',{textContent:'💜 Ретровейв (Розовый/Неон)',onclick:()=>applyNeonTheme('retrowave')}),
-    el('button',{textContent:'💚 Матрица (Зелёный кодер)',onclick:()=>applyNeonTheme('matrix')})
+    el('button',{textContent:'🌿 Спокойное (по умолчанию)',onclick:()=>applyNeonTheme('clean')}),
+    el('button',{textContent:'💙 Неон: Киберпанк (Синий/Жёлтый)',onclick:()=>applyNeonTheme('cyberpunk')}),
+    el('button',{textContent:'💜 Неон: Ретровейв (Розовый)',onclick:()=>applyNeonTheme('retrowave')}),
+    el('button',{textContent:'💚 Неон: Матрица (Зелёный)',onclick:()=>applyNeonTheme('matrix')})
   );
   card.append(thRow);
 
@@ -1042,7 +1248,7 @@ window.addEventListener('pencildoubletap',()=>{
 let palmLock=localStorage.wr_palm==='1';
 function updatePalmBtn(){
   $('palmBtn').classList.toggle('palm-on',palmLock);
-  $('palmBtn').style.borderColor=palmLock?'#39ff14':'';
+  
 }
 $('palmBtn').onclick=()=>{
   palmLock=!palmLock;localStorage.wr_palm=palmLock?'1':'0';
@@ -1149,10 +1355,12 @@ function applyTool(){
     const t=b.dataset.t,on=t===tool;
     b.classList.toggle('on',on);
     b.style.borderLeftColor=(t==='eraser'||t==='ink')?(on?'#007aff':'transparent'):TOOLS[t].color;
+    b.style.setProperty('--tc',(t==='eraser'||t==='ink')?(on?'#007aff':'transparent'):TOOLS[t].color);
   });
   const tb=$('toolBtn');
   tb.textContent=TICON[tool]||'🖊';
   tb.style.borderLeftColor=(tool==='eraser'||tool==='ink')?'#007aff':TOOLS[tool].color;
+  tb.style.setProperty('--tc',(tool==='eraser'||tool==='ink')?'#007aff':TOOLS[tool].color);
   updUndo();
 }
 function closePop(){pop.classList.remove('show');setOpen(false)}
@@ -2169,6 +2377,7 @@ function renderHome(){
 
   w.append(el('button',{className:'hbtn-create',onclick:()=>openModal('create')},'✨ Создать новый документ'));
 
+  w.append(el('button',{className:'hbtn',style:'margin-top:10px;font-weight:600',onclick:()=>window.openWorld()},'📖 Книга и мир — персонажи, кланы, гильдии, города, государства'));
   w.append(el('h2',{textContent:'Быстрый выбор'}));
   const g=el('div',{className:'tiles big'});
   g.append(
@@ -2340,9 +2549,9 @@ async function getPdfBlob(){
   const d=docs[curId]||{};
   const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;
   const g=c.getContext('2d');
-  g.fillStyle=layout.paper||'#000000';g.fillRect(0,0,c.width,c.height);
+  g.fillStyle=layout.paper||'#e8e5da';g.fillRect(0,0,c.width,c.height);
   if(d.type!=='draw'){
-    g.fillStyle=isDarkPaper()?'#00f0ff':'#111';
+    g.fillStyle=isDarkPaper()?(document.body.classList.contains('neon')?'#00f0ff':'#ececf0'):'#111';
     g.font='17px -apple-system,Helvetica,sans-serif';g.textBaseline='top';
     const lh=17*1.5,m=layout.margin,maxW=c.width-2*m;let y=m;
     for(const para of ed.innerText.split('\n')){
@@ -2539,7 +2748,7 @@ function renderPage(){
   card.append(sw);
   card.append(el('h4',{textContent:'Цвет бумаги'}));
   const sp=el('div',{className:'swr'});
-  ['#ffffff','#fffbe6','#fff3b0','#eef3ff','#f1f1f1','#fdeef3','#000000','#14161c','#0b1020'].forEach(c=>sp.append(el('button',{className:'sw'+(L.paper===c?' sel':''),style:'background:'+c,onclick:()=>setPaper(c)})));
+  ['#e8e5da','#dfe3d8','#ffffff','#fffbe6','#fff3b0','#eef3ff','#f1f1f1','#fdeef3','#000000','#14161c','#0b1020'].forEach(c=>sp.append(el('button',{className:'sw'+(L.paper===c?' sel':''),style:'background:'+c,onclick:()=>setPaper(c)})));
   card.append(sp);
   card.append(el('h4',{textContent:'Формат листа'}));
   const fm=el('select',{onchange:e=>setL('fmt',e.target.value,true)});
@@ -2766,6 +2975,452 @@ applyTool();applyTheme();
 setTimeout(()=>{loadDoc(curId);persist()},50);
 showHome();
 if(getCfg())initCloud();
+
+/* ====== РЕЖИМ «КНИГА И МИР» ====== */
+(function(){
+const KEY='wr_world_v1';
+const TYPES=[
+ {k:'char',n:'Персонажи',one:'персонаж',ic:'🧙',add:'Новый персонаж'},
+ {k:'clan',n:'Кланы',one:'клан',ic:'🛡️',add:'Новый клан'},
+ {k:'guild',n:'Гильдии',one:'гильдия',ic:'⚒️',add:'Новая гильдия'},
+ {k:'city',n:'Города',one:'город',ic:'🏰',add:'Новый город'},
+ {k:'state',n:'Государства',one:'государство',ic:'👑',add:'Новое государство'}
+];
+const TM={};TYPES.forEach(t=>TM[t.k]=t);
+const S=(title,qs)=>({title,qs});
+const WORLD_Q=[
+ S('Суть книги',[
+  'Одним предложением: о чём эта книга на самом деле — не сюжет, а суть?',
+  'Какой вопрос или идею вы исследуете через этот мир? Что вы хотите сказать читателю?',
+  'Какой тон у книги — мрачный, ироничный, героический, камерный? Что читатель должен почувствовать на последней странице?',
+  'Чем этот мир не похож на другие? Какое одно допущение «ломает» привычную реальность — магия, второе солнце, бессмертие, говорящие звери?']),
+ S('Устройство мира',[
+  'Как работают магия или технологии, и какую цену за них платят? Кто платит эту цену на самом деле?',
+  'Какие законы природы здесь иные — небо, смена сезонов, длина суток, звери, растения?',
+  'Что люди рассказывают о сотворении мира? Какой миф самый популярный, а какой запретный — и почему?',
+  'Какая главная угроза нависла над миром, и кто о ней уже знает?',
+  'Что в этом мире нельзя купить ни за какие деньги?']),
+ S('История и обиды',[
+  'Какое событие разделило историю на «до» и «после»? Кто и зачем искажает его в рассказах?',
+  'Какие старые обиды и долги до сих пор определяют политику?',
+  'Какой древний секрет известен только единицам — и что будет, если он выйдет наружу?']),
+ S('Повседневность',[
+  'Что люди едят на завтрак, во что верят, чего боятся по ночам?',
+  'Какие здесь в ходу приветствия, ругательства, поговорки? Придумайте три.',
+  'Какие есть праздники? Для одного из них придумайте настоящую причину, о которой уже забыли.',
+  'Как считают время, расстояние и деньги? Что служит валютой, кроме монет?'])
+];
+const CHAR_Q=[
+ S('Образ',[
+  'Что означает имя героя, кто его дал и как его зовут близкие и враги?',
+  'Какая одна деталь внешности выдаст его в толпе?',
+  'Сколько ему лет и чем он занимался последние пять лет?',
+  'Как он говорит: голос, любимые словечки, манера молчать?']),
+ S('Желания и страхи',[
+  'Чего он хочет прямо сейчас — внешняя цель?',
+  'Чего ему на самом деле не хватает — внутренняя потребность, о которой он может не знать?',
+  'Чего он боится больше смерти?',
+  'Что он сделает ради цели, а чего не сделает никогда — и при каких условиях всё же сделает?']),
+ S('Прошлое',[
+  'Самое яркое воспоминание детства: запах, звук, место.',
+  'Что случилось в его жизни такого, после чего он стал другим человеком?',
+  'Какую тайну он хранит и кто о ней знает или догадывается?',
+  'Кому он должен — деньги, жизнь, прощение, объяснение?']),
+ S('Характер',[
+  'Его главная сильная сторона — и как она однажды обернётся слабостью?',
+  'Какая у него привычка, ритуал или суеверие?',
+  'Что его смешит, а что выводит из себя за секунды?',
+  'Какую ложь он повторяет самому себе?']),
+ S('Связи и принадлежность',[
+  'Кто его любит и за что? Кто его ненавидит — и в чём этот человек прав?',
+  'К какому клану, гильдии, городу или государству он принадлежит и чем это тяготит его?',
+  'Чьё мнение о себе он ценит выше всех?']),
+ S('Арка и вещи',[
+  'Чем он отличается в конце книги от себя в начале?',
+  'Какой выбор поставит его на край и что он потеряет?',
+  'Что лежит у него в карманах и какая вещь самая дорогая? Какая у неё история?'])
+];
+const CLAN_Q=[
+ S('Основа',[
+  'Как называется клан и что это название значило для первых его членов?',
+  'Какой у клана символ, цвет или герб и почему именно они?',
+  'Какой у клана девиз и насколько он правдив?',
+  'Происхождение клана: красивая легенда и то, что произошло на самом деле.']),
+ S('Люди и обычаи',[
+  'Как человека принимают в клан и как исключают? Что хуже — исключение или смерть?',
+  'Кто сейчас глава и как получил власть? Кто на самом деле принимает решения?',
+  'Какие обычаи у клана: браки, имена, похороны, клятвы?',
+  'Какой бытовой ритуал знают даже дети клана — как едят, поют, встречают гостей?']),
+ S('Сила и слабость',[
+  'За что клан уважают, а за что боятся?',
+  'Чем клан зарабатывает и чьи деньги держат его на плаву?',
+  'Какая у клана тайная слабость и кто о ней знает?',
+  'Кто враги и союзники клана? Откуда взялась вражда и можно ли её закончить?']),
+ S('Живая драма',[
+  'Какой внутренний раскол грозит клану: кто спорит и о чём?',
+  'Какой позорный эпизод в истории клана замалчивается?',
+  'Какой член клана понравится читателю, хотя не должен?',
+  'Есть ли у клана реликвия, проклятие или пророчество?'])
+];
+const GUILD_Q=[
+ S('Зачем она нужна',[
+  'Для чего создана гильдия и что обещала первым членам?',
+  'Кто основатель и чем он пожертвовал ради неё?',
+  'Откуда берутся деньги и кто на самом деле платит?',
+  'Как гильдия относится к власти: законна, терпима или вне закона?']),
+ S('Устройство',[
+  'Три главных правила гильдии. Какое нарушают чаще всего — и что за это бывает?',
+  'Ранги: как называются ступени и что нужно, чтобы подняться на следующую?',
+  'Как вступить: испытание, взнос, рекомендация? Кого точно не примут?',
+  'Какие привилегии и обязанности у членов?']),
+ S('Атмосфера',[
+  'Где штаб-квартира и как она выглядит, пахнет, звучит?',
+  'По каким знакам члены узнают друг друга: жест, пароль, татуировка, украшение?',
+  'Какую сплетню любят пересказывать в гильдии?']),
+ S('Тайны и конфликты',[
+  'Есть ли у гильдии тайное дело, о котором не знает рядовой член?',
+  'Кто конкурент гильдии и чем он опасен?',
+  'Кто из членов предал гильдию и что с ним сделали?',
+  'Что станет с гильдией, если исчезнет её главная фигура?'])
+];
+const CITY_Q=[
+ S('Облик',[
+  'Где стоит город и почему именно здесь — река, перевал, руда, святыня?',
+  'Что чувствует приезжий в первую минуту: запахи, звуки, цвета?',
+  'Как устроены районы: где живут богатые, где бедные, где проходит невидимая граница?',
+  'Какое здание или площадь — главное лицо города?',
+  'Как климат влияет на жизнь: одежда, дома, еда, настроение?']),
+ S('Жизнь',[
+  'Чем живёт город — ремесло, торговля, вера, война?',
+  'Что можно купить здесь и больше нигде?',
+  'Какое блюдо или напиток — визитная карточка города?',
+  'Какие праздники, ярмарки и обычаи есть у горожан?',
+  'Какой говор и какие приметы выдают местного?']),
+ S('Власть и тени',[
+  'Кто правит городом официально, а кто — на самом деле?',
+  'Кто поддерживает порядок и чьи преступления он не замечает?',
+  'Что и кто контролирует в криминальном мире города?']),
+ S('Тайны и боль',[
+  'Что находится под городом или в его старых стенах?',
+  'Какая городская легенда, в которую горожане верят наполовину?',
+  'Что город потерял, снёс или отстроил заново — и кто об этом помнит?',
+  'Чем город болен: бедностью, страхом, долгами, чумой?',
+  'Как город выдержит осаду — и кто откроет ворота изнутри?'])
+];
+const STATE_Q=[
+ S('Основа',[
+  'Как называется государство, как зовут себя жители и какое прозвище дали соседи?',
+  'Какие у него границы, природа и главные богатства?',
+  'Какие народы, языки и религии здесь живут и как уживаются?',
+  'Какая форма правления на бумаге и какая — на практике?',
+  'Где столица и почему выбрана именно она?']),
+ S('Власть',[
+  'Кто правит и как пришёл к власти?',
+  'Как передаётся власть и кто её оспаривает?',
+  'Какая у государства армия: из кого состоит и за что сражается?',
+  'За какое преступление здесь казнят, а за какое прощают?',
+  'Кто платит налоги, а кто умеет их не платить?']),
+ S('Экономика и дипломатия',[
+  'Чем государство богато и чем бедно? Что ввозит и что вывозит?',
+  'Какие деньги в ходу и кому они не доверяют?',
+  'Кто друзья, враги и кредиторы государства?']),
+ S('Миф и правда',[
+  'Каков официальный миф основания и что произошло на самом деле?',
+  'Какой у нации характер: что говорят о ней соседи, а что она о себе?',
+  'Какой внутренний кризис чиновники прячут от народа?',
+  'Какая провинция недовольна и почему?',
+  'Что случится, если правитель умрёт завтра?',
+  'Что государство запрещает — и чего оно этим боится?'])
+];
+const QS={char:CHAR_Q,clan:CLAN_Q,guild:GUILD_Q,city:CITY_Q,state:STATE_Q};
+function flat(secs,pre){let i=0;return secs.map(s=>({title:s.title,qs:s.qs.map(q=>({id:pre+(i++),t:q}))}))}
+const Q={};Object.keys(QS).forEach(k=>Q[k]=flat(QS[k],k[0]));
+const WQ=flat(WORLD_Q,'w');
+const cnt=secs=>secs.reduce((a,s)=>a+s.qs.length,0);
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+
+let db;
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(!db||!db.books||!db.books.length){const b=newBook('Моя книга');db={books:[b],cur:b.id}}
+ if(!db.books.find(b=>b.id===db.cur))db.cur=db.books[0].id}
+function newBook(n){return {id:uid(),name:n,w:{},ents:[]}}
+let st=0;function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){showToast('Не удалось сохранить: нет места')}sched()},300)}
+const book=()=>db.books.find(b=>b.id===db.cur);
+const ent=id=>book().ents.find(e=>e.id===id);
+function prog(e){const secs=Q[e.type];const n=cnt(secs);let a=0;secs.forEach(s=>s.qs.forEach(q=>{if((e.f[q.id]||'').trim())a++}));return {a,n,p:Math.round(a/n*100)}}
+function wprog(){const b=book();let a=0;WQ.forEach(s=>s.qs.forEach(q=>{if((b.w[q.id]||'').trim())a++}));return {a,n:cnt(WQ),p:Math.round(a/cnt(WQ)*100)}}
+
+let ui={tab:'home',eid:null,focus:null};
+let root,body,head1,tabs;
+function auto(t){t.style.height='auto';t.style.height=Math.max(64,t.scrollHeight+2)+'px'}
+function mk(tag,cls,props,...k){const n=el(tag,props,...k);if(cls)n.className=cls;return n}
+function ta(val,ph,on){const t=mk('textarea','',{value:val||'',placeholder:ph||'Ваш ответ…',oninput:e=>{on(e.target.value);auto(e.target)}});setTimeout(()=>auto(t),0);return t}
+
+function build(){
+ root=$('world');root.replaceChildren();
+ head1=mk('div','wh');tabs=mk('div','wt');body=mk('div','wb');
+ root.append(head1,tabs,body);render();
+}
+function render(){
+ const b=book();
+ head1.replaceChildren(
+  mk('button','',{textContent:'←',title:'На главный экран',onclick:close}),
+  mk('h1','',{textContent:'📖 '+b.name}),
+  mk('button','',{textContent:'⬇︎',title:'Экспорт книги',onclick:exportMenu}));
+ tabs.replaceChildren();
+ const tl=[{k:'home',n:'🌍 Обзор'}].concat(TYPES.map(t=>({k:t.k,n:t.ic+' '+t.n})));
+ tl.forEach(t=>tabs.append(mk('button',(ui.tab===t.k&&!ui.eid)?'on':'',{textContent:t.n,onclick:()=>{ui.tab=t.k;ui.eid=null;render()}})));
+ body.replaceChildren();
+ const c=mk('div','wc');body.append(c);
+ if(ui.eid&&ent(ui.eid))editor(c,ent(ui.eid));
+ else if(ui.tab==='home')overview(c);
+ else list(c,ui.tab);
+ if(!ui.keep)body.scrollTop=0;ui.keep=false;
+}
+function addEntity(type){
+ const n=prompt(TM[type].add+' — как назвать?','');
+ if(!n||!n.trim())return;
+ const e={id:uid(),type,name:n.trim(),sum:'',f:{},links:[],notes:'',t:Date.now()};
+ book().ents.push(e);save();ui.tab=type;ui.eid=e.id;render();
+}
+function list(c,type){
+ const T=TM[type];const arr=book().ents.filter(e=>e.type===type).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+ c.append(mk('button','hbtn-create',{textContent:'＋ '+T.add,style:'width:100%;margin:0 0 14px',onclick:()=>addEntity(type)}));
+ if(!arr.length)c.append(mk('div','box mut',{textContent:'Здесь пока пусто. Создайте карточку — к каждой прилагается набор вопросов, которые помогут сделать «'+T.one+'» живым.'}));
+ arr.forEach(e=>{const p=prog(e);
+  c.append(mk('button','item',{onclick:()=>{ui.eid=e.id;render()}},
+   mk('span','ic',{textContent:T.ic}),
+   mk('span','tx','',mk('b','',{textContent:e.name}),mk('span','s',{textContent:e.sum||('Заполнено '+p.a+' из '+p.n)})),
+   mk('span','pc','',mk('div','bar','',el('i',{style:'width:'+p.p+'%'})),mk('div','mut',{textContent:p.p+'%',style:'text-align:center;font-size:12px'}))));
+ });
+}
+function linkName(id){const e=ent(id);return e?TM[e.type].ic+' '+e.name:'(удалено)'}
+function editor(c,e){
+ const T=TM[e.type];const p=prog(e);
+ c.append(mk('button','',{textContent:'← к списку: '+T.n,style:'margin:0 0 12px',onclick:()=>{ui.eid=null;ui.tab=e.type;render()}}));
+ const top=mk('div','box');
+ const nm=mk('input','',{type:'text',value:e.name,placeholder:'Название',style:'font-size:20px;font-weight:700',oninput:x=>{e.name=x.target.value;e.t=Date.now();save()}});
+ const sm=mk('input','',{type:'text',value:e.sum||'',placeholder:'Одной строкой: кто / что это?',style:'margin-top:8px',oninput:x=>{e.sum=x.target.value;save()}});
+ const bar=mk('div','bar','',el('i',{style:'width:'+p.p+'%'}));
+ const pt=mk('div','mut',{textContent:'Раскрыто '+p.a+' из '+p.n+' вопросов',style:'margin-top:6px'});
+ top.append(nm,sm,mk('div','',{style:'height:10px'}),bar,pt,
+  mk('div','row2','',
+   mk('button','',{textContent:'🎲 Случайный вопрос',style:'flex:1',onclick:()=>randQ(e)}),
+   mk('button','',{textContent:'🗑',title:'Удалить',onclick:()=>{if(confirm('Удалить «'+e.name+'»?')){const b=book();b.ents=b.ents.filter(x=>x.id!==e.id);b.ents.forEach(x=>x.links=x.links.filter(l=>l.to!==e.id));save();ui.eid=null;render()}}})));
+ c.append(top);
+ const box=mk('div','box');
+ Q[e.type].forEach(s=>{
+  box.append(mk('div','sec',{textContent:s.title}));
+  s.qs.forEach(q=>{const w=mk('div','q');w.dataset.q=q.id;
+   w.append(mk('label','',{textContent:q.t}),ta(e.f[q.id],'',v=>{e.f[q.id]=v;e.t=Date.now();save();upd()}));box.append(w)});
+ });
+ c.append(box);
+ function upd(){const pp=prog(e);bar.firstChild.style.width=pp.p+'%';pt.textContent='Раскрыто '+pp.a+' из '+pp.n+' вопросов'}
+ c.append(linksBox(e));
+ const nb=mk('div','box');nb.append(mk('h3','',{textContent:'📝 Свободные заметки'}),ta(e.notes,'Всё, что не вошло в вопросы…',v=>{e.notes=v;save()}));
+ c.append(nb);
+ if(ui.focus){const t=c.querySelector('[data-q="'+ui.focus+'"] textarea');ui.focus=null;if(t)setTimeout(()=>{t.scrollIntoView({block:'center',behavior:'smooth'});t.focus()},60)}
+}
+function randQ(e){
+ const un=[];Q[e.type].forEach(s=>s.qs.forEach(q=>{if(!(e.f[q.id]||'').trim())un.push(q.id)}));
+ if(!un.length){showToast('Все вопросы раскрыты!');return}
+ ui.focus=un[Math.floor(Math.random()*un.length)];ui.keep=true;render();
+}
+function linksBox(e){
+ const b=book();const bx=mk('div','box');
+ bx.append(mk('h3','',{textContent:'🔗 Связи'}),mk('div','mut',{textContent:'Союзники, враги, правители, жители, члены, соседи — свяжите карточки между собой.'}));
+ const ch=mk('div','chips');
+ e.links.forEach((l,i)=>ch.append(mk('button','chip',{textContent:linkName(l.to)+(l.label?' — '+l.label:'')+'  ✕',onclick:()=>{e.links.splice(i,1);save();render()}})));
+ if(!e.links.length)ch.append(mk('span','mut',{textContent:'Связей пока нет'}));
+ bx.append(ch);
+ const back=b.ents.filter(x=>x.links.some(l=>l.to===e.id));
+ if(back.length){bx.append(mk('div','mut',{textContent:'Упоминается в:',style:'margin-top:8px'}));
+  const c2=mk('div','chips');back.forEach(x=>{const l=x.links.find(l=>l.to===e.id);c2.append(mk('button','chip',{textContent:TM[x.type].ic+' '+x.name+(l.label?' — '+l.label:''),onclick:()=>{ui.eid=x.id;render()}}))});bx.append(c2)}
+ const sel=mk('select');sel.append(el('option',{value:'',textContent:'Выберите карточку…'}));
+ TYPES.forEach(t=>{const og=el('optgroup',{label:t.n});b.ents.filter(x=>x.type===t.k&&x.id!==e.id&&!e.links.some(l=>l.to===x.id)).forEach(x=>og.append(el('option',{value:x.id,textContent:x.name})));if(og.children.length)sel.append(og)});
+ const lab=mk('input','',{type:'text',placeholder:'Кто он ей: союзник, враг, правитель…'});
+ const add=mk('button','',{textContent:'＋ Связать',onclick:()=>{if(!sel.value){showToast('Выберите карточку');return}e.links.push({to:sel.value,label:lab.value.trim()});save();render()}});
+ bx.append(mk('div','row2','',sel),mk('div','row2','',lab,add));
+ return bx;
+}
+function overview(c){
+ const b=book();
+ const bb=mk('div','box');
+ const bs=mk('select','',{onchange:x=>{if(x.target.value==='__new'){wizard();return}db.cur=x.target.value;save();ui.eid=null;render()}});
+ db.books.forEach(x=>bs.append(el('option',{value:x.id,textContent:x.name,selected:x.id===db.cur})));
+ bs.append(el('option',{value:'__new',textContent:'＋ Новая книга…'}));
+ bb.append(mk('h3','',{textContent:'Книга'}),bs,mk('div','row2','',
+  mk('button','',{textContent:'✎ Переименовать',style:'flex:1',onclick:()=>{const n=prompt('Название книги:',b.name);if(n&&n.trim()){b.name=n.trim();save();render()}}}),
+  mk('button','',{textContent:'🗑 Удалить',onclick:()=>{if(db.books.length<2){showToast('Нельзя удалить единственную книгу');return}if(confirm('Удалить книгу «'+b.name+'» со всеми карточками?')){db.books=db.books.filter(x=>x.id!==b.id);db.cur=db.books[0].id;save();render()}}})));
+ c.append(bb);
+ c.append(fsBox(b));
+ const g=mk('div','box');const gr=mk('div','grid');
+ TYPES.forEach(t=>gr.append(mk('button','stat',{onclick:()=>{ui.tab=t.k;render()}},mk('b','',{textContent:b.ents.filter(e=>e.type===t.k).length}),t.ic+' '+t.n)));
+ g.append(mk('h3','',{textContent:'Ваш мир'}),gr);c.append(g);
+ const tips=advice(b);
+ if(tips.length){const tb=mk('div','box');tb.append(mk('h3','',{textContent:'💡 Что оживит мир дальше'}));
+  tips.slice(0,7).forEach(t=>tb.append(mk('button','tip',{textContent:t.text,onclick:t.go})));c.append(tb)}
+ const wp=wprog();const wbx=mk('div','box');
+ wbx.append(mk('h3','',{textContent:'🌍 О книге и мире в целом'}),mk('div','bar','',el('i',{style:'width:'+wp.p+'%'})),mk('div','mut',{textContent:'Раскрыто '+wp.a+' из '+wp.n,style:'margin:6px 0 4px'}));
+ WQ.forEach(s=>{wbx.append(mk('div','sec',{textContent:s.title}));s.qs.forEach(q=>{const w=mk('div','q');w.append(mk('label','',{textContent:q.t}),ta(b.w[q.id],'',v=>{b.w[q.id]=v;save()}));wbx.append(w)})});
+ c.append(wbx);
+}
+function advice(b){
+ const out=[];const by=k=>b.ents.filter(e=>e.type===k);
+ TYPES.forEach(t=>{if(!by(t.k).length)out.push({text:'Создайте первую карточку: '+t.one+'. Начните с одного имени — вопросы подскажут остальное.',go:()=>addEntity(t.k)})});
+ by('city').filter(e=>!e.links.some(l=>ent(l.to)&&ent(l.to).type==='state')&&!b.ents.some(x=>x.type==='state'&&x.links.some(l=>l.to===e.id))).forEach(e=>out.push({text:'🏰 «'+e.name+'»: чей это город? Свяжите его с государством.',go:()=>{ui.eid=e.id;render()}}));
+ by('char').filter(e=>!e.links.length&&!b.ents.some(x=>x.links.some(l=>l.to===e.id))).forEach(e=>out.push({text:'🧙 «'+e.name+'» ни с кем не связан. Кто его любит, кто ненавидит, где он живёт?',go:()=>{ui.eid=e.id;render()}}));
+ b.ents.map(e=>({e,p:prog(e)})).filter(x=>x.p.p<35).sort((a,b2)=>b2.p.p-a.p.p).forEach(x=>out.push({text:TM[x.e.type].ic+' «'+x.e.name+'» раскрыт лишь на '+x.p.p+'% — ответьте ещё на пару вопросов.',go:()=>{ui.eid=x.e.id;randQ(x.e)}}));
+ return out;
+}
+function mdAll(){return mdBook(book())}
+function mdBook(b){
+ let o='# '+b.name+'\n\n';
+ const wa=[];WQ.forEach(s=>{const r=s.qs.filter(q=>(b.w[q.id]||'').trim());if(r.length){wa.push('### '+s.title+'\n');r.forEach(q=>wa.push('**'+q.t+'**\n\n'+b.w[q.id].trim()+'\n'))}});
+ if(wa.length)o+='## О мире\n\n'+wa.join('\n')+'\n';
+ TYPES.forEach(t=>{const arr=b.ents.filter(e=>e.type===t.k);if(!arr.length)return;o+='## '+t.n+'\n\n';
+  arr.forEach(e=>{o+='### '+e.name+'\n\n';if(e.sum)o+='_'+e.sum+'_\n\n';
+   Q[e.type].forEach(s=>{const r=s.qs.filter(q=>(e.f[q.id]||'').trim());if(r.length){o+='#### '+s.title+'\n\n';r.forEach(q=>o+='**'+q.t+'**\n\n'+e.f[q.id].trim()+'\n\n')}});
+   if(e.links.length){o+='#### Связи\n\n';e.links.forEach(l=>{const x=b.ents.find(z=>z.id===l.to);if(x)o+='- '+x.name+(l.label?' — '+l.label:'')+'\n'});o+='\n'}
+   if((e.notes||'').trim())o+='#### Заметки\n\n'+e.notes.trim()+'\n\n'});
+ });
+ return o;
+}
+function dl(name,txt,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportMenu(){
+ const b=book();const nm=b.name.replace(/[\\/:*?"<>|]+/g,'_');
+ const m=mk('div','',{style:'position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;padding:12px'});
+ const bx=mk('div','box',{style:'width:100%;max-width:520px;margin:0'});
+ const cl=()=>m.remove();
+ const B=(t,f)=>mk('button','tip',{textContent:t,onclick:()=>{cl();f()}});
+ bx.append(mk('h3','',{textContent:'Экспорт и резервная копия'}),
+  B('📄 Скачать книгу как текст (Markdown)',()=>dl(nm+'.md',mdAll(),'text/markdown')),
+  B('📋 Скопировать весь текст',()=>{(navigator.clipboard?navigator.clipboard.writeText(mdAll()):Promise.reject()).then(()=>showToast('Скопировано'),()=>showToast('Не удалось скопировать'))}),
+  B('📁 Сохранить два файла: лор и главы',()=>exportFiles(b)),
+  B('💾 Резервная копия всех книг (JSON)',()=>dl('мир-резервная-копия.json',JSON.stringify(db),'application/json')),
+  B('📥 Восстановить из резервной копии',()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.books||!d.books.length)throw 0;if(confirm('Заменить текущие данные «Мира» резервной копией?')){db=d;save();ui={tab:'home',eid:null,focus:null};render();showToast('Восстановлено')}}catch(e){showToast('Неверный файл')}})};i.click()}),
+  mk('button','tip',{textContent:'Отмена',onclick:cl}));
+ m.append(bx);m.onclick=e=>{if(e.target===m)cl()};document.body.append(m);
+}
+
+/* ---- Файлы на устройстве: лор и главы ---- */
+const FSOK=('showDirectoryPicker' in window);
+const FSS={h:{},st:{},last:{}};
+function safeName(n){return (n||'Книга').replace(/[\\/:*?"<>|]+/g,'_').trim()||'Книга'}
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('wr_fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbPut(k,v){const d=await idbOpen();return new Promise((res,rej)=>{const tx=d.transaction('h','readwrite');tx.objectStore('h').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function idbGet(k){const d=await idbOpen();return new Promise((res,rej)=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function getH(b){if(FSS.h[b.id])return FSS.h[b.id];try{const h=await idbGet(b.id);if(h)FSS.h[b.id]=h;return h}catch(e){return null}}
+async function perm(h,req){try{let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&req)p=await h.requestPermission({mode:'readwrite'});return p==='granted'}catch(e){return false}}
+async function wfile(dir,name,txt){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(txt);await w.close()}
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function unb64(s){return decodeURIComponent(escape(atob(s)))}
+function loreText(b){return mdBook(b)+'\n\n<!--WRDATA:'+b64(JSON.stringify(b))+'-->\n'}
+function chapDocs(b){return Object.values(docs).filter(d=>d.folder===b.fs.tag&&(d.type||'text')==='text').sort((x,y)=>(x.created||x.updated)-(y.created||y.updated))}
+function chapText(b){let o='# '+b.name+'\n';chapDocs(b).forEach(d=>{o+='\n## '+(d.name||'Без названия')+'\n\n'+(d.text||'').replace(/\s+$/,'')+'\n'});return o}
+async function syncBook(b,force){
+ if(!b.fs)return false;const h=await getH(b);
+ if(!h){FSS.st[b.id]='none';return false}
+ if(!(await perm(h,false))){FSS.st[b.id]='need';statusMsg('📁 Разрешите запись в папку книги: 📖 → Обзор');return false}
+ try{
+  const lt=loreText(b),ct=chapText(b);
+  if(force||FSS.last[b.id+'l']!==lt){await wfile(h,b.fs.lore,lt);FSS.last[b.id+'l']=lt}
+  if(force||FSS.last[b.id+'c']!==ct){await wfile(h,b.fs.chap,ct);FSS.last[b.id+'c']=ct}
+  FSS.st[b.id]='ok';statusMsg('📁 сохранено в папку «'+b.fs.dir+'»');return true;
+ }catch(e){FSS.st[b.id]='err';statusMsg('⚠ не удалось записать в папку книги');return false}
+}
+function statusMsg(m){try{setSync(m)}catch(e){}}
+let schT=0;function sched(){clearTimeout(schT);schT=setTimeout(()=>{if(!db)return;db.books.forEach(b=>{if(b.fs)syncBook(b)})},2000)}
+window.wrAfterPersist=()=>{if(db&&db.books.some(b=>b.fs))sched()};
+window.wrFS=FSS;
+async function initFS(){if(!db)load();for(const b of db.books){if(b.fs){const h=await getH(b);FSS.st[b.id]=h?((await perm(h,false))?'ok':'need'):'none'}}if(db.books.some(b=>FSS.st[b.id]==='need'))statusMsg('📁 Разрешите запись в папку книги: 📖 → Обзор')}
+async function wizardCreate(name){
+ const nm=(name||'').trim();if(!nm){showToast('Введите название книги');return}
+ let parent;
+ try{parent=await showDirectoryPicker({mode:'readwrite',id:'wrbooks'})}catch(e){return}
+ try{
+  const sn=safeName(nm);const dir=await parent.getDirectoryHandle(sn,{create:true});
+  const b=newBook(nm);b.fs={dir:sn,lore:sn+' — лор.md',chap:sn+' — главы.md',tag:nm};
+  FSS.h[b.id]=dir;await idbPut(b.id,dir);
+  db.books.push(b);db.cur=b.id;save();ui={tab:'home',eid:null,focus:null};
+  await syncBook(b,true);render();showToast('Книга создана, папка «'+sn+'» подключена');
+ }catch(e){showToast('Не удалось создать папку')}
+}
+function wizard(){
+ const m=mk('div','',{style:'position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;padding:12px'});
+ const bx=mk('div','box',{style:'width:100%;max-width:520px;margin:0'});const cl=()=>m.remove();
+ const inp=mk('input','',{type:'text',placeholder:'Название книги'});
+ bx.append(mk('h3','',{textContent:'Новая книга'}),inp);
+ if(FSOK){
+  bx.append(mk('div','mut',{textContent:'Выберите место (в окне выбора можно создать новую папку). Внутри появится папка книги с двумя файлами: лор и главы. Они обновляются сами.',style:'margin:10px 0'}),
+   mk('button','tip',{textContent:'📁 Выбрать место и создать',onclick:()=>{const v=inp.value;cl();wizardCreate(v)}}));
+ }else{
+  bx.append(mk('div','mut',{textContent:'Этот браузер не умеет записывать в выбранную вами папку. Книга будет храниться в памяти приложения, а два файла (лор и главы) можно сохранять кнопкой ⬇︎ → «Сохранить два файла». Для автозаписи в папку откройте приложение в Chrome или Edge на компьютере.',style:'margin:10px 0'}));
+ }
+ bx.append(mk('button','tip',{textContent:FSOK?'Создать без папки':'Создать книгу',onclick:()=>{const n=inp.value.trim();if(!n){showToast('Введите название книги');return}cl();const nb=newBook(n);db.books.push(nb);db.cur=nb.id;save();ui={tab:'home',eid:null,focus:null};render()}}),
+  mk('button','tip',{textContent:'Отмена',onclick:()=>{cl();render()}}));
+ m.append(bx);document.body.append(m);setTimeout(()=>inp.focus(),50);
+}
+async function connectExisting(){
+ let dir;try{dir=await showDirectoryPicker({mode:'readwrite',id:'wrbooks'})}catch(e){return}
+ let lore=null,chap=null;
+ for await(const [n,h] of dir.entries()){if(h.kind!=='file')continue;if(/ — лор\.md$/.test(n))lore=n;else if(/ — главы\.md$/.test(n))chap=n}
+ if(!lore&&!chap){showToast('В папке нет файлов книги');return}
+ let b=null;
+ if(lore){const txt=await (await (await dir.getFileHandle(lore)).getFile()).text();const m=txt.match(/<!--WRDATA:([A-Za-z0-9+\/=]+)-->/);if(m){try{b=JSON.parse(unb64(m[1]))}catch(e){}}}
+ const base=(lore||chap).replace(/ — (лор|главы)\.md$/,'');
+ if(!b)b=newBook(base);
+ db.books=db.books.filter(x=>x.id!==b.id);
+ b.fs={dir:dir.name,lore:lore||base+' — лор.md',chap:chap||base+' — главы.md',tag:b.name};
+ db.books.push(b);db.cur=b.id;FSS.h[b.id]=dir;await idbPut(b.id,dir);
+ let added=0;
+ if(chap){const txt=await (await (await dir.getFileHandle(chap)).getFile()).text();
+  const parts=txt.split(/^## /m).slice(1);
+  parts.forEach((p,i)=>{const nl=p.indexOf('\n');const name=(nl<0?p:p.slice(0,nl)).trim();const body=(nl<0?'':p.slice(nl+1)).replace(/^\n+/,'').replace(/\s+$/,'');
+   if(Object.values(docs).some(d=>d.folder===b.fs.tag&&d.name===name))return;
+   const id=createDoc(name,{text:body,type:'text',ext:'docx'});docs[id].folder=b.fs.tag;docs[id].created=Date.now()+i;added++});
+  persist()}
+ save();ui={tab:'home',eid:null,focus:null};render();showToast('Книга подключена'+(added?'; глав восстановлено: '+added:''));
+}
+async function newChapter(b){
+ if(!b.fs){showToast('Сначала создайте книгу с папкой');return}
+ const n=chapDocs(b).length+1;
+ close();hideHome();
+ const id=newDoc('Глава '+n,{type:'text',ext:'docx'});docs[id].folder=b.fs.tag;docs[id].created=Date.now();persist();
+}
+async function exportFiles(b){
+ const fl=[new File([loreText(b)],safeName(b.name)+' — лор.md',{type:'text/markdown'})];
+ const tag=b.fs?b.fs.tag:b.name;const tmp=Object.assign({},b,{fs:{tag}});
+ fl.push(new File([chapText(tmp)],safeName(b.name)+' — главы.md',{type:'text/markdown'}));
+ if(navigator.canShare&&navigator.canShare({files:fl})){try{await navigator.share({files:fl,title:b.name});return}catch(e){if(e&&e.name==='AbortError')return}}
+ const texts=[loreText(b),chapText(tmp)];
+ fl.forEach((f,i)=>setTimeout(()=>dl(f.name,texts[i],'text/markdown'),i*400));
+}
+function fsBox(b){
+ const bx=mk('div','box');bx.append(mk('h3','',{textContent:'📁 Файлы книги'}));
+ if(b.fs){
+  const s=FSS.st[b.id];
+  const chs=chapDocs(b).length;
+  bx.append(mk('div','mut',{textContent:'Папка «'+b.fs.dir+'»: лор — «'+b.fs.lore+'», главы — «'+b.fs.chap+'». Глав в файле: '+chs+'.'}));
+  const msg=s==='ok'?'✅ Автосохранение включено':s==='need'?'🔒 Нужно разрешение на запись':s==='err'?'⚠ Ошибка записи':'⚠ Папка не найдена — подключите заново';
+  bx.append(mk('div','',{textContent:msg,style:'margin:8px 0;font-weight:600'}));
+  if(s==='need')bx.append(mk('button','tip',{textContent:'🔓 Разрешить запись в папку',onclick:async()=>{const h=await getH(b);if(h&&await perm(h,true)){await syncBook(b,true);showToast('Запись разрешена')}render()}}));
+  bx.append(mk('button','tip',{textContent:'💾 Записать сейчас',onclick:async()=>{const ok=await syncBook(b,true);showToast(ok?'Записано':'Не удалось записать');render()}}));
+  bx.append(mk('button','tip',{textContent:'✍️ Новая глава (откроется редактор)',onclick:()=>newChapter(b)}));
+  bx.append(mk('div','mut',{textContent:'В файл «главы» попадают все текстовые документы с меткой папки «'+b.fs.tag+'» — переложить туда существующий документ можно кнопкой папок на главном экране.',style:'margin-top:6px'}));
+ }else{
+  bx.append(mk('div','mut',{textContent:FSOK?'У этой книги нет папки на устройстве. Лор хранится в памяти приложения.':'Этот браузер не умеет писать в выбранную папку; лор хранится в памяти приложения, а файлы можно сохранить через ⬇︎.'}));
+ }
+ if(FSOK)bx.append(mk('button','tip',{textContent:'📂 Подключить готовую папку книги…',style:'margin-top:8px',onclick:connectExisting}));
+ return bx;
+}
+
+function open(){load();initFS();$('world').classList.add('show');build()}
+function close(){$('world').classList.remove('show');try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+window.openWorld=open;
+setTimeout(()=>{try{load();initFS()}catch(e){}},1500);
+$('worldBtn').onclick=open;
+})();
 </script>
 </body>
 </html>

@@ -521,9 +521,6 @@ html body:not(.neon) #zoomBtn{font-size:15px;font-weight:700}
 #world .tli{position:relative;margin:0 0 14px}
 #world .tli::before{content:'';position:absolute;left:-21px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--ac,#5f7a8c)}
 
-#world .qh{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
-#world .qh label{flex:1}
-#world .aib{flex:none;min-height:36px;min-width:40px;padding:2px 8px;font-size:16px;border-radius:12px}
 #world .clife{position:absolute;top:76px;right:8px;z-index:2;font-size:11.5px;font-weight:700;color:#fff;padding:3px 8px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 #world .ccard.dead .cav{filter:grayscale(1)}
 #world .ccard.dead .cname{opacity:.7}
@@ -560,6 +557,10 @@ html body:not(.neon) #zoomBtn{font-size:15px;font-weight:700}
 #loreDock .av{border-radius:50%;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
 ::highlight(lore){background-color:rgba(95,122,140,.30);text-decoration:underline dotted}
 html body:not(.neon) #dockBtn{--c:#8b5cf6}
+
+#world .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#world .opts .chip{min-height:34px;padding:4px 12px;font-size:13px;text-align:left;border-radius:14px}
+#world .opts .opt{max-width:100%}
 </style>
 </head>
 <body>
@@ -567,7 +568,6 @@ html body:not(.neon) #dockBtn{--c:#8b5cf6}
   <button id="homeBtn">🏠</button>
   <button id="worldBtn" title="Слёзы луны">📖</button>
   <button id="docsBtn">📚</button>
-  <button id="accBtn">☁️</button>
   <button id="open">📂</button>
   <button id="save">💾</button>
   <button id="tgBtn" title="Отправить в Telegram">✈️</button>
@@ -647,12 +647,6 @@ html body:not(.neon) #dockBtn{--c:#8b5cf6}
 <div id="world"></div>
 <div id="modal"><div class="card" id="card"></div></div>
 <script>
-/* ====== НАСТРОЙКА ОБЛАКА ======
-   Вставьте сюда объект firebaseConfig из консоли Firebase, например:
-   {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
-   Если оставить null, конфиг можно вставить в окне «☁️» прямо в приложении. */
-const FIREBASE_CONFIG=null;
-
 const $=id=>document.getElementById(id);
 const ed=$('text'),cv=$('draw'),ctx=cv.getContext('2d'),page=$('page'),wrap=$('wrap'),ruler=$('ruler'),pop=$('pop'),tmenu=$('tmenu'),paper=$('paper'),guides=$('guides');
 const base=document.createElement('canvas'),bctx=base.getContext('2d');
@@ -813,8 +807,8 @@ function markDirty(){clearTimeout(saveT);saveT=setTimeout(flush,700)}
 function flush(){
   clearTimeout(saveT);saveT=null;
   if(!docs[curId])return;
-  snapshotCur();persist();cloudPush(curId);
-  if(!(cloud&&cloud.user))setSync('💾 сохранено на устройстве');
+  snapshotCur();persist();
+  setSync('💾 сохранено на устройстве');
 }
 function createDoc(name,o){
   o=o||{};const id=uid();
@@ -844,8 +838,8 @@ function loadDoc(id){
 }
 function switchDoc(id){if(id===curId)return;flush();loadDoc(id)}
 const isBlank=d=>d.type!=='sheet'&&d.type!=='draw'&&!(d.text||'').trim()&&(d.strokes||'[]')==='[]'&&d.name==='Без названия'&&!/<(img|table|hr)/.test(d.html||'');
-function purgeBlank(){Object.values(docs).forEach(d=>{if(isBlank(d)){delete docs[d.id];cloudDelete(d.id)}})}
-function newDoc(name,o){flush();purgeBlank();const id=createDoc(name,o);persist();loadDoc(id);cloudPush(id);return id}
+function purgeBlank(){Object.values(docs).forEach(d=>{if(isBlank(d)){delete docs[d.id];}})}
+function newDoc(name,o){flush();purgeBlank();const id=createDoc(name,o);persist();loadDoc(id);return id}
 function fname(ext){
   const n=((docs[curId]&&docs[curId].name)||'документ').replace(/\.[A-Za-z0-9]{1,6}$/,'');
   return n+(ext||'.txt');
@@ -1230,7 +1224,7 @@ let trash={};try{trash=JSON.parse(localStorage.wr_trash||'{}')}catch(_){}
 function moveToTrash(id){
   const d=docs[id];if(!d)return;
   trash[id]=d;localStorage.wr_trash=JSON.stringify(trash);
-  delete docs[id];cloudDelete(id);persist();
+  delete docs[id];persist();
 }
 function renderTrash(){
   if(modalMode!=='trash')return;
@@ -1243,7 +1237,7 @@ function renderTrash(){
       el('span',{className:'nm',textContent:d.name}),
       el('button',{textContent:'Восстановить',onclick:()=>{
         docs[d.id]=d;delete trash[d.id];localStorage.wr_trash=JSON.stringify(trash);
-        persist();cloudPush(d.id);renderTrash();showToast('Документ восстановлен');
+        persist();renderTrash();showToast('Документ восстановлен');
       }}),
       el('button',{textContent:'Удалить навсегда',onclick:()=>{
         delete trash[d.id];localStorage.wr_trash=JSON.stringify(trash);renderTrash();
@@ -1277,7 +1271,7 @@ async function restoreFromZip(file){
   const raw=await dataFile.async('string');
   const imported=JSON.parse(raw);
   Object.assign(docs,imported);
-  persist();Object.keys(imported).forEach(id=>cloudPush(id));
+  persist();
   closeModal();renderHome();showToast('База успешно восстановлена!');
 }
 
@@ -1461,7 +1455,7 @@ function renderVersions(){
     const name=prompt('Название снимка','Снимок '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
     if(!name)return;
     d.versions.unshift({time:Date.now(),name,text:ed.innerText,html:ed.innerHTML,strokes:JSON.stringify(strokes)});
-    persist();cloudPush(curId);renderVersions();showToast('Снимок сохранён');
+    persist();renderVersions();showToast('Снимок сохранён');
   }}));
   if(!d.versions.length){card.append(el('p',{className:'muted',textContent:'Нет сохранённых версий. Сохраняйте снимки перед крупной переработкой текста.'}));return}
   card.append(el('h4',{textContent:'Сохранённые версии ('+d.versions.length+')'}));
@@ -2528,8 +2522,7 @@ function renderHome(){
   );
   w.append(g);
   w.append(el('h2',{textContent:'Открыть'}),
-    el('button',{className:'hbtn',textContent:'📂 Файл с устройства (docx, xlsx, pdf, txt, rtf, odt, fb2, epub и др.)',onclick:()=>$('file').click()}),
-    el('button',{className:'hbtn',textContent:'☁️ Облако и вход (синхронизация между устройствами)',onclick:()=>{openModal('acc');initCloud()}}));
+    el('button',{className:'hbtn',textContent:'📂 Файл с устройства (docx, xlsx, pdf, txt, rtf, odt, fb2, epub и др.)',onclick:()=>$('file').click()}));
   w.append(el('h2',{textContent:'Продолжить'}));
   let curFolder=window._curFld||'Все',searchQuery=window._schQ||'';
   const allDocs=Object.values(docs).filter(d=>!isBlank(d));
@@ -2555,14 +2548,14 @@ function renderHome(){
 
   if(!list.length)w.append(el('div',{className:'muted',textContent:'Ничего не найдено.'}));
   list.forEach(d=>w.append(el('div',{className:'row'},
-    el('button',{className:'star-btn'+(d.pinned?' pinned':''),title:d.pinned?'Открепить':'Закрепить вверху',onclick:()=>{d.pinned=!d.pinned;persist();cloudPush(d.id);renderHome()}},'★'),
+    el('button',{className:'star-btn'+(d.pinned?' pinned':''),title:d.pinned?'Открепить':'Закрепить вверху',onclick:()=>{d.pinned=!d.pinned;persist();renderHome()}},'★'),
     el('button',{className:'nm',textContent:(d.type==='sheet'?'📊 ':(d.type==='draw'?'🎨 ':'📝 '))+d.name+(d.ext?' · .'+d.ext:''),onclick:()=>{switchDoc(d.id);hideHome()}}),
     el('span',{className:'folder-badge',title:'Сменить папку',onclick:()=>{
       const f=prompt('Папка документа (например: Главы, Идеи, Скетчи):',d.folder||'');
-      if(f!==null){d.folder=f.trim();persist();cloudPush(d.id);renderHome()}
+      if(f!==null){d.folder=f.trim();persist();renderHome()}
     }},d.folder||'📁 папка'),
     el('span',{className:'muted',textContent:new Date(d.updated).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}),
-    el('button',{textContent:'✏️',onclick:()=>{const n=prompt('Название документа',d.name);if(n&&n.trim()){d.name=n.trim();d.updated=Date.now();persist();cloudPush(d.id);renderHome()}}}),
+    el('button',{textContent:'✏️',onclick:()=>{const n=prompt('Название документа',d.name);if(n&&n.trim()){d.name=n.trim();d.updated=Date.now();persist();renderHome()}}}),
     el('button',{textContent:'🗑',onclick:()=>{
       if(!confirm('Переместить «'+d.name+'» в корзину?'))return;
       moveToTrash(d.id);
@@ -2975,7 +2968,7 @@ function renderCreate(){
   card.append(textCard,sheetCard,drawCard);
 }
 function renderModal(){
-  if(modalMode==='create')renderCreate();else if(modalMode==='docs')renderList();else if(modalMode==='acc')renderAcc();
+  if(modalMode==='create')renderCreate();else if(modalMode==='docs')renderList();
   else if(modalMode==='page')renderPage();else if(modalMode==='save')renderSave();else if(modalMode==='color')renderColor();else if(modalMode==='versions')renderVersions();else if(modalMode==='telegram')renderTelegram();else if(modalMode==='find')renderFind();else if(modalMode==='outline')renderOutline();else if(modalMode==='extra')renderExtra();else if(modalMode==='trash')renderTrash();else if(modalMode==='quote')renderQuote();
 }
 function head(t){return el('h3',{},t,el('button',{textContent:'✕',onclick:closeModal}))}
@@ -2990,10 +2983,10 @@ function renderList(){
       el('span',{className:'muted',textContent:new Date(d.updated).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}),
       el('button',{textContent:'✏️',onclick:()=>{
         const n=prompt('Название документа',d.name);
-        if(n&&n.trim()){d.name=n.trim();d.updated=Date.now();persist();cloudPush(d.id);showStatus();renderList()}}}),
+        if(n&&n.trim()){d.name=n.trim();d.updated=Date.now();persist();showStatus();renderList()}}}),
       el('button',{textContent:'🗑',onclick:()=>{
-        if(!confirm('Удалить «'+d.name+'» навсегда (и в облаке)?'))return;
-        delete docs[d.id];cloudDelete(d.id);
+        if(!confirm('Удалить «'+d.name+'» навсегда?'))return;
+        delete docs[d.id];
         if(!Object.keys(docs).length)createDoc('Без названия');
         if(d.id===curId)loadDoc(Object.values(docs).sort((a,b)=>b.updated-a.updated)[0].id);
         persist();renderList()}})
@@ -3001,111 +2994,9 @@ function renderList(){
     card.append(row);
   });
 }
-function getCfg(){if(FIREBASE_CONFIG)return FIREBASE_CONFIG;try{return JSON.parse(localStorage.wr_fbcfg||'null')}catch(_){return null}}
-function renderAcc(){
-  if(modalMode!=='acc')return;
-  const card=$('card');card.replaceChildren(head('Облако и вход'));
-  const err=el('div',{className:'err'});
-  if(!getCfg()){
-    card.append(
-      el('p',{className:'muted',textContent:'Чтобы документы синхронизировались между устройствами, нужен бесплатный проект Firebase: Authentication → Email/Password и Firestore Database. Вставьте сюда firebaseConfig (JSON или JS-объект). То же нужно сделать на каждом устройстве, либо вписать конфиг в константу FIREBASE_CONFIG в файле.'}),
-      el('p',{className:'muted',textContent:'Правила Firestore:'}),
-      el('pre',{textContent:"rules_version = '2';\nservice cloud.firestore {\n  match /databases/{db}/documents {\n    match /users/{uid}/docs/{d} {\n      allow read, write: if request.auth != null && request.auth.uid == uid;\n    }\n  }\n}"})
-    );
-    const ta=el('textarea',{placeholder:'{apiKey:"…",authDomain:"…",projectId:"…",appId:"…"}'});
-    card.append(ta,el('button',{textContent:'Сохранить конфиг',onclick:()=>{
-      try{
-        const c=new Function('return ('+ta.value.trim().replace(/^const\s+\w+\s*=\s*/,'').replace(/;\s*$/,'')+')')();
-        if(!c.apiKey||!c.projectId)throw 0;
-        localStorage.wr_fbcfg=JSON.stringify(c);initCloud().then(renderAcc);renderAcc();
-      }catch(_){err.textContent='Не удалось разобрать конфиг'}}}),err);
-    return;
-  }
-  if(!cloud){card.append(el('p',{textContent:'Подключение…'}),err);err.textContent=cloudErr;return}
-  if(cloud.user){
-    card.append(
-      el('p',{textContent:'Вы вошли как '+cloud.user.email}),
-      el('p',{className:'muted',textContent:'Документы синхронизируются автоматически. Откройте приложение на другом устройстве и войдите с тем же email.'}),
-      el('button',{textContent:'Выйти',onclick:()=>cloud.A.signOut(cloud.au)}),
-      el('button',{textContent:'Сбросить конфиг',onclick:()=>{if(confirm('Удалить настройки облака на этом устройстве?')){localStorage.removeItem('wr_fbcfg');location.reload()}}})
-    );return;
-  }
-  const em=el('input',{type:'email',placeholder:'Email',autocomplete:'email'});
-  const pw=el('input',{type:'password',placeholder:'Пароль (от 6 символов)',autocomplete:'current-password'});
-  const go=fn=>()=>{err.textContent='';fn().catch(e=>err.textContent=authMsg(e.code))};
-  card.append(em,pw,
-    el('div',{className:'row'},
-      el('button',{textContent:'Войти',onclick:go(()=>cloud.A.signInWithEmailAndPassword(cloud.au,em.value.trim(),pw.value))}),
-      el('button',{textContent:'Регистрация',onclick:go(()=>cloud.A.createUserWithEmailAndPassword(cloud.au,em.value.trim(),pw.value))}),
-      el('button',{textContent:'Забыли пароль',onclick:go(async()=>{await cloud.A.sendPasswordResetEmail(cloud.au,em.value.trim());err.textContent='Письмо для сброса отправлено'})})
-    ),err);
-}
-function authMsg(c){return({'auth/invalid-credential':'Неверный email или пароль','auth/invalid-email':'Неверный email','auth/weak-password':'Пароль слишком короткий','auth/email-already-in-use':'Этот email уже зарегистрирован','auth/missing-password':'Введите пароль','auth/network-request-failed':'Нет сети','auth/too-many-requests':'Слишком много попыток, подождите'})[c]||('Ошибка: '+c)}
 $('docsBtn').onclick=()=>{flush();closeT();openModal('docs')};
-$('accBtn').onclick=()=>{closeT();openModal('acc');initCloud()};
 window.addEventListener('resize',()=>{resize();if(pop.classList.contains('show'))positionPop()});
 window.addEventListener('orientationchange',()=>setTimeout(resize,200));
-
-/* ====== ОБЛАКО (Firebase) ====== */
-let cloud=null,cloudErr='',unsub=null,firstSnap=true,initing=null;
-function initCloud(){
-  const cfg=getCfg();if(!cfg)return Promise.resolve(false);
-  if(cloud)return Promise.resolve(true);
-  if(initing)return initing;
-  const B='https://www.gstatic.com/firebasejs/10.12.2/';
-  initing=Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]).then(([app,Au,F])=>{
-    const a=app.initializeApp(cfg),au=Au.getAuth(a);
-    let db;try{db=F.initializeFirestore(a,{localCache:F.persistentLocalCache()})}catch(_){db=F.getFirestore(a)}
-    cloud={A:Au,F,au,db,user:null};
-    Au.onAuthStateChanged(au,onUser);return true;
-  }).catch(e=>{cloudErr='Не удалось загрузить Firebase (нужен интернет): '+e.message;initing=null;setSync('⚠ облако недоступно');renderAcc();return false});
-  return initing;
-}
-function onUser(u){
-  if(unsub){unsub();unsub=null}
-  cloud.user=u;firstSnap=true;
-  if(!u){setSync('☁️ не выполнен вход');renderAcc();return}
-  setSync('☁️ синхронизация…');
-  const {F,db}=cloud;
-  unsub=F.onSnapshot(F.collection(db,'users',u.uid,'docs'),snap=>{
-    let reload=false;
-    snap.docChanges().forEach(ch=>{
-      const id=ch.doc.id,r=ch.doc.data();
-      if(ch.type==='removed'){
-        if(docs[id]){delete docs[id];if(id===curId)reload=true}return;
-      }
-      const l=docs[id];
-      if(!l||r.updated>l.updated){
-        docs[id]={id,name:r.name,text:r.text||'',html:r.html!=null?r.html:toHtml(r.text),strokes:r.strokes||'[]',layout:r.layout||{...DEF},type:r.type||'text',sheet:r.sheet||'',ext:r.ext||'',updated:r.updated};
-        if(id===curId)reload=true;
-      }
-    });
-    if(firstSnap){
-      firstSnap=false;
-      const remote={};snap.docs.forEach(d=>remote[d.id]=d.data().updated);
-      Object.values(docs).forEach(d=>{if(remote[d.id]===undefined||remote[d.id]<d.updated)cloudPush(d.id)});
-    }
-    if(reload){
-      if(!docs[curId]){const any=Object.values(docs)[0]||docs[createDoc('Без названия')];curId=any.id}
-      loadDoc(curId);
-    }
-    persist();renderList();if($('home').classList.contains('show'))renderHome();
-    setSync(snap.metadata.hasPendingWrites?'☁️ отправка…':'☁️ синхронизировано');
-  },e=>setSync('⚠ ошибка облака: '+e.code));
-  renderAcc();
-}
-function cloudPush(id){
-  if(!cloud||!cloud.user||!docs[id])return;
-  const d=docs[id];
-  if(((d.html||'').length+(d.text||'').length+(d.strokes||'').length+(d.sheet||'').length)>900000){setSync('⚠ документ больше 1 МБ: в облако не уходит');return}
-  const {F,db,user}=cloud;
-  F.setDoc(F.doc(db,'users',user.uid,'docs',id),{name:d.name,text:d.text||'',html:d.html||'',strokes:d.strokes||'[]',layout:d.layout||{...DEF},type:d.type||'text',sheet:d.sheet||'',ext:d.ext||'',updated:d.updated})
-    .then(()=>setSync('☁️ синхронизировано')).catch(e=>setSync('⚠ ошибка облака: '+e.code));
-}
-function cloudDelete(id){
-  if(!cloud||!cloud.user)return;
-  cloud.F.deleteDoc(cloud.F.doc(cloud.db,'users',cloud.user.uid,'docs',id)).catch(()=>{});
-}
 
 /* ====== СТАРТ ====== */
 if(!Object.keys(docs).length||!docs[curId]){
@@ -3115,7 +3006,6 @@ if(!Object.keys(docs).length||!docs[curId]){
 applyTool();applyTheme();
 setTimeout(()=>{loadDoc(curId);persist()},50);
 showHome();
-if(getCfg())initCloud();
 
 /* ====== РЕЖИМ «КНИГА И МИР» ====== */
 (function(){
@@ -3205,27 +3095,6 @@ const CLAN_Q=[
   'Какой позорный эпизод в истории клана замалчивается?',
   'Какой член клана понравится читателю, хотя не должен?',
   'Есть ли у клана реликвия, проклятие или пророчество?'])
-];
-const GUILD_Q=[
- S('Зачем она нужна',[
-  'Для чего создана гильдия и что обещала первым членам?',
-  'Кто основатель и чем он пожертвовал ради неё?',
-  'Откуда берутся деньги и кто на самом деле платит?',
-  'Как гильдия относится к власти: законна, терпима или вне закона?']),
- S('Устройство',[
-  'Три главных правила гильдии. Какое нарушают чаще всего — и что за это бывает?',
-  'Ранги: как называются ступени и что нужно, чтобы подняться на следующую?',
-  'Как вступить: испытание, взнос, рекомендация? Кого точно не примут?',
-  'Какие привилегии и обязанности у членов?']),
- S('Атмосфера',[
-  'Где штаб-квартира и как она выглядит, пахнет, звучит?',
-  'По каким знакам члены узнают друг друга: жест, пароль, татуировка, украшение?',
-  'Какую сплетню любят пересказывать в гильдии?']),
- S('Тайны и конфликты',[
-  'Есть ли у гильдии тайное дело, о котором не знает рядовой член?',
-  'Кто конкурент гильдии и чем он опасен?',
-  'Кто из членов предал гильдию и что с ним сделали?',
-  'Что станет с гильдией, если исчезнет её главная фигура?'])
 ];
 const CITY_Q=[
  S('Облик',[
@@ -3572,7 +3441,7 @@ function cardView(c,e){
  if(any)c.append(ans);
 }
 
-/* ====== Судьба, хронология, ИИ ====== */
+/* ====== Судьба и хронология ====== */
 const YMIN=12900,YMAX=13000;
 const LIFE={alive:['Жив','💚','#22c55e'],dead:['Мёртв','💀','#6b7280'],willdie:['Умрёт','⏳','#ef4444']};
 const hasLife=e=>['char','mage','god'].includes(e.type);
@@ -3682,125 +3551,7 @@ function timeline(c){
  fb.append(tl);c.append(fb);
 }
 
-/* ---- ИИ ---- */
-const AIK='wr_ai';
-function aiCfg(){try{return Object.assign({prov:'openai',base:'https://api.openai.com/v1',key:'',model:''},JSON.parse(localStorage.getItem(AIK)||'{}'))}catch(e){return {prov:'openai',base:'https://api.openai.com/v1',key:'',model:''}}}
-function aiReady(){const c=aiCfg();return !!(c.key||c.prov==='custom')&&!!c.model}
-async function aiCall(system,user){
- const c=aiCfg();let res,data;
- try{
-  if(c.prov==='anthropic'){
-   res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:c.model,max_tokens:2000,system,messages:[{role:'user',content:user}]})});
-   data=await res.json();if(!res.ok)throw new Error((data.error&&data.error.message)||res.status);return (data.content||[]).map(x=>x.text||'').join('');
-  }
-  if(c.prov==='gemini'){
-   res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model)+':generateContent?key='+encodeURIComponent(c.key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}]})});
-   data=await res.json();if(!res.ok)throw new Error((data.error&&data.error.message)||res.status);return ((((data.candidates||[])[0]||{}).content||{}).parts||[]).map(x=>x.text||'').join('');
-  }
-  const base=(c.base||'https://api.openai.com/v1').replace(/\/+$/,'');
-  const h={'content-type':'application/json'};if(c.key)h.Authorization='Bearer '+c.key;
-  res=await fetch(base+'/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model:c.model,temperature:0.9,messages:[{role:'system',content:system},{role:'user',content:user}]})});
-  data=await res.json();if(!res.ok)throw new Error((data.error&&(data.error.message||data.error))||res.status);
-  return data.choices[0].message.content||'';
- }catch(e){throw new Error(String(e.message||e))}
-}
-function pj(s){const m=(s||'').match(/[\[{][\s\S]*[\]}]/);try{return JSON.parse(m?m[0]:s)}catch(e){return null}}
-const SYS='Ты — редактор и соавтор художественной книги. Помогаешь автору глубже проработать вымышленный мир. Пиши по-русски, конкретно и образно, без штампов и общих слов. Строго соблюдай уже существующий канон мира и хронологию: не противоречь ответам автора, датам, возрасту и связям между карточками. Не выдумывай то, что автор уже решил иначе.';
 function cut(s,n){s=(s||'').trim().replace(/\s+/g,' ');return s.length>n?s.slice(0,n)+'…':s}
-function entBrief(e,full){
- const b=book();let o='['+TM[e.type].one+'] '+e.name;
- if(e.sum)o+=' — '+e.sum;if(e.role)o+='; роль: '+e.role;
- if(hasLife(e)&&e.life)o+='; судьба: '+LIFE[e.life][0];
- const yl=yearsLine(e,b);if(yl)o+='; годы: '+yl;
- (e.facts||[]).forEach(f=>{if((f.v||'').trim())o+='; '+f.k+': '+f.v});
- (RF[e.type]||[]).forEach(f=>{const ns=relIds(e,f[0]).map(id=>ent(id).name);if(ns.length)o+='; '+f[1]+': '+ns.join(', ')});
- let n=0;Q[e.type].forEach(s=>s.qs.forEach(q=>{if((e.f[q.id]||'').trim()&&n<(full?40:2)){n++;o+='\n  · '+cut(q.t,60)+' → '+cut(e.f[q.id],full?500:180)}}));
- if(full)(e.xq||[]).forEach(x=>{if((x.a||'').trim())o+='\n  · '+cut(x.q,60)+' → '+cut(x.a,400)});
- return o;
-}
-function ctxFor(e){
- const b=book();let o='КНИГА: «'+b.name+'». Календарь мира: годы '+YMIN+'–'+YMAX+', сейчас в сюжете '+b.now+' год.\n';
- let w='';WQ.forEach(s=>s.qs.forEach(q=>{if((b.w[q.id]||'').trim())w+='\n· '+cut(q.t,60)+' → '+cut(b.w[q.id],250)}));
- if(w)o+='\nО МИРЕ В ЦЕЛОМ:'+w+'\n';
- o+='\nТЕКУЩАЯ КАРТОЧКА:\n'+entBrief(e,true)+'\n';
- const rel=new Set();Object.keys(e.rel||{}).forEach(k=>relIds(e,k).forEach(id=>rel.add(id)));Object.keys(reverse(e)).forEach(k=>reverse(e)[k].forEach(id=>rel.add(id)));(e.links||[]).forEach(l=>{if(ent(l.to))rel.add(l.to)});
- if(rel.size){o+='\nСВЯЗАННЫЕ КАРТОЧКИ:\n';rel.forEach(id=>{o+=entBrief(ent(id),false)+'\n'})}
- const ev=allEvents(b).filter(x=>(x.ents||[]).includes(e.id));if(ev.length){o+='\nСОБЫТИЯ:\n';ev.forEach(x=>o+='· '+x.y+': '+x.title+(x.text?' — '+cut(x.text,120):'')+'\n')}
- const others=b.ents.filter(x=>x.id!==e.id&&!rel.has(x.id)).slice(0,60).map(x=>x.name+' ('+TM[x.type].one+')');
- if(others.length)o+='\nДРУГИЕ КАРТОЧКИ МИРА: '+others.join(', ')+'\n';
- return o.slice(0,12000);
-}
-function aiSettings(after){
- const P=popup('🤖 Настройки ИИ');const bx=P.bx;const c=aiCfg();
- const F=(l,n)=>{const w=mk('div','q');w.append(mk('label','',{textContent:l}),n);bx.append(w)};
- const pv=mk('select');[['openai','OpenAI'],['openrouter','OpenRouter'],['anthropic','Anthropic (Claude)'],['gemini','Google Gemini'],['custom','Другой (OpenAI-совместимый, в т.ч. локальный)']].forEach(([k,n])=>pv.append(el('option',{value:k,textContent:n,selected:c.prov===k})));pv.value=c.prov;
- const bs=mk('input','',{type:'text',value:c.base});
- const md=mk('input','',{type:'text',value:c.model,placeholder:'Название модели из кабинета провайдера'});
- const ky=mk('input','',{type:'password',value:c.key,placeholder:'Ключ API'});
- pv.onchange=()=>{const m={openai:'https://api.openai.com/v1',openrouter:'https://openrouter.ai/api/v1',custom:'http://localhost:11434/v1'};if(m[pv.value])bs.value=m[pv.value]};
- F('Провайдер',pv);F('Адрес API (для OpenAI-совместимых)',bs);F('Модель',md);F('Ключ API',ky);
- bx.append(mk('div','',{textContent:'Ключ хранится только в этом браузере и не попадает ни в файлы лора, ни в резервные копии. Тексты вашего лора отправляются выбранному провайдеру.',style:'line-height:1.45;margin:6px 0 12px'}));
- const save1=()=>{localStorage.setItem(AIK,JSON.stringify({prov:pv.value,base:bs.value.trim(),model:md.value.trim(),key:ky.value.trim()}))};
- bx.append(mk('button','tip',{textContent:'💾 Сохранить',onclick:()=>{save1();P.cl();showToast('Настройки ИИ сохранены');if(after)after();else render()}}),
-  mk('button','tip',{textContent:'🧪 Проверить соединение',onclick:async()=>{save1();showToast('Проверяю…');try{const a=await aiCall('Отвечай одним словом.','Ответь: готово');showToast('ИИ отвечает: '+cut(a,40))}catch(e){showToast('Ошибка: '+cut(String(e.message),90))}}}),
-  mk('button','tip',{textContent:'🗑 Удалить ключ',onclick:()=>{localStorage.removeItem(AIK);P.cl();render()}}),
-  mk('button','tip',{textContent:'Закрыть',onclick:P.cl}));
-}
-async function aiRun(title,fn){
- if(!aiReady()){aiSettings(()=>aiRun(title,fn));return}
- const P=popup(title);P.bx.append(mk('div','',{textContent:'⏳ ИИ думает…'}));
- try{await fn(P)}catch(e){P.reset(title);P.bx.append(mk('div','',{textContent:'Не удалось получить ответ: '+cut(String(e.message),200),style:'line-height:1.45'}),mk('button','tip',{textContent:'Настройки ИИ',style:'margin-top:10px',onclick:()=>{P.cl();aiSettings()}}),mk('button','tip',{textContent:'Закрыть',onclick:P.cl}))}
-}
-function aiSuggest(e,q,ta1){
- aiRun('✨ Варианты ответа',async P=>{
-  const txt=await aiCall(SYS,ctxFor(e)+'\nВОПРОС: '+q.t+'\n\nПредложи 3 разных, конкретных и оригинальных варианта ответа (по 2–4 предложения каждый), согласованных с каноном. Ответь строго JSON-массивом из 3 строк, без пояснений.');
-  const arr=pj(txt);P.reset('✨ Варианты ответа');
-  const vs=Array.isArray(arr)?arr.map(String):[txt];
-  vs.forEach(v=>{const bxv=mk('div','box',{style:'margin:0 0 10px;box-shadow:0 2px 6px rgba(0,0,0,.18) inset'});bxv.append(mk('div','',{textContent:v,style:'line-height:1.5;white-space:pre-wrap'}),
-   mk('div','row2','',mk('button','',{textContent:'Вставить',style:'flex:1',onclick:()=>{const cur=ta1.value.trim();ta1.value=cur?cur+'\n\n'+v:v;ta1.dispatchEvent(new Event('input'));P.cl()}})));P.bx.append(bxv)});
-  P.bx.append(mk('button','tip',{textContent:'🔄 Ещё варианты',onclick:()=>{P.cl();aiSuggest(e,q,ta1)}}),mk('button','tip',{textContent:'Закрыть',onclick:P.cl}));
- });
-}
-function aiFill(e){
- const un=[];Q[e.type].forEach(s=>s.qs.forEach(q=>{if(!(e.f[q.id]||'').trim())un.push(q)}));
- if(!un.length){showToast('Все вопросы уже заполнены');return}
- const pick=un.sort(()=>Math.random()-.5).slice(0,6);
- aiRun('🪄 Черновик ответов',async P=>{
-  const txt=await aiCall(SYS,ctxFor(e)+'\nЗАПОЛНИ ЧЕРНОВИК. Дай ответы (по 1–3 предложения, конкретные детали) на вопросы:\n'+pick.map(q=>q.id+': '+q.t).join('\n')+'\n\nОтветь строго JSON-объектом вида {"id":"ответ"} с этими id.');
-  const o=pj(txt);P.reset('🪄 Черновик ответов');
-  if(!o||typeof o!=='object'){P.bx.append(mk('div','',{textContent:txt,style:'white-space:pre-wrap'}),mk('button','tip',{textContent:'Закрыть',onclick:P.cl}));return}
-  const rows=[];
-  pick.forEach(q=>{if(!o[q.id])return;const cb=mk('input','',{type:'checkbox',checked:true,style:'width:22px;height:22px;flex:none'});const tx=mk('textarea','',{value:String(o[q.id]),style:'min-height:70px'});setTimeout(()=>auto(tx),0);tx.oninput=()=>auto(tx);
-   P.bx.append(mk('div','q','',mk('label','',{textContent:q.t}),mk('div','row2','',cb,tx)));rows.push([q,cb,tx])});
-  P.bx.append(mk('button','tip',{textContent:'✅ Принять выбранные',onclick:()=>{rows.forEach(([q,cb,tx])=>{if(cb.checked&&tx.value.trim())e.f[q.id]=tx.value.trim()});e.t=Date.now();save();P.cl();render();ui.keep=true}}),mk('button','tip',{textContent:'Отмена',onclick:P.cl}));
- });
-}
-function aiAsk(e){
- aiRun('💬 Что ещё продумать',async P=>{
-  const txt=await aiCall(SYS,ctxFor(e)+'\nПридумай 6 острых, нестандартных вопросов автору именно по этой карточке — о том, что ещё не раскрыто и сделает её живее и драматичнее. Не повторяй уже заданные вопросы. Ответь строго JSON-массивом из 6 строк.');
-  const arr=pj(txt);P.reset('💬 Что ещё продумать');
-  (Array.isArray(arr)?arr:[txt]).forEach(q=>{P.bx.append(mk('div','row2','',mk('div','',{textContent:String(q),style:'flex:1;line-height:1.4'}),mk('button','',{textContent:'＋',title:'Добавить в карточку',onclick:function(){e.xq.push({q:String(q),a:''});save();this.disabled=true;this.textContent='✓'}})))});
-  P.bx.append(mk('button','tip',{textContent:'Готово',onclick:()=>{P.cl();render();ui.keep=true}}));
- });
-}
-function aiAudit(){
- aiRun('🔍 Поиск противоречий',async P=>{
-  const b=book();let o='КНИГА «'+b.name+'». Календарь: '+YMIN+'–'+YMAX+', сейчас '+b.now+' год.\n';
-  WQ.forEach(s=>s.qs.forEach(q=>{if((b.w[q.id]||'').trim())o+='· '+cut(b.w[q.id],200)+'\n'}));
-  o+='\nКАРТОЧКИ:\n';b.ents.forEach(e=>{o+=entBrief(e,false)+'\n'});
-  o+='\nХРОНОЛОГИЯ:\n';allEvents(b).forEach(x=>{o+='· '+x.y+(x.m?'/'+x.m:'')+': '+x.title+(x.text?' — '+cut(x.text,100):'')+'\n'});
-  const txt=await aiCall(SYS,o.slice(0,22000)+'\n\nНайди противоречия и нестыковки: возраст и даты жизни, смерти и судьбы, связи, география, хронология, дыры в логике мира. Ответь маркированным списком (до 12 пунктов), для каждого укажи названия затронутых карточек и как это исправить.');
-  P.reset('🔍 Поиск противоречий');
-  P.bx.append(mk('div','',{textContent:txt,style:'white-space:pre-wrap;line-height:1.5'}),mk('button','tip',{textContent:'Закрыть',style:'margin-top:12px',onclick:P.cl}));
- });
-}
-function aiBox(){
- const bx=mk('div','box');const ok=aiReady();
- bx.append(mk('h3','',{textContent:'🤖 ИИ-помощник'}),mk('div','',{textContent:ok?'✅ Подключён: '+aiCfg().model:'Не настроен — нужен ключ API выбранного провайдера.',style:'font-weight:600;margin:6px 0 10px'}),
-  mk('button','tip',{textContent:'⚙️ Настроить ИИ',onclick:()=>aiSettings()}),
-  mk('button','tip',{textContent:'🔍 Найти противоречия во всём лоре',onclick:aiAudit}));
- return bx;
-}
 
 /* ====== Расширения: жанры, свои типы, прогресс, проверки ====== */
 const GENRES={
@@ -3816,7 +3567,6 @@ const GENRES={
   tq:{char:['Чего он боится так сильно, что скрывает даже от себя?','Что его выдаёт, когда ему страшно?'],loc:['Что здесь не так, если присмотреться, — звуки, запахи, отражения?'],artifact:['Что происходит с теми, кто слишком долго держит предмет при себе?']}}
 };
 let QB=null,WQB=null;
-function allTypeKeys(){return TYPES.map(x=>x.k)}
 function applyBook(){
  const b=book();if(!b)return;
  if(!QB){QB={};Object.keys(Q).forEach(k=>QB[k]=Q[k].slice());WQB=WQ.slice()}
@@ -4089,7 +3839,6 @@ function galleryBox(e){
  bx.append(g,mk('button','',{textContent:'＋ Добавить изображение',style:'margin-top:8px',onclick:()=>pickImageFit(d=>{e.gal.push(d);save();render();ui.keep=true},900,.75)}));
  return bx;
 }
-function archBox(e){return null}
 
 /* ====== Лор рядом с текстом, подсветка, сверка, «Библия мира» ====== */
 let dock=null,dockSel=null,dockQ='',dockAuto=true;
@@ -4129,7 +3878,7 @@ function dockRender(){
   listRender();
  }
  const ft=mk('div','dk-f');
- ft.append(mk('button','',{textContent:(localStorage.wr_hl==='0'?'☐':'☑')+' Подсвечивать имена',onclick:()=>{localStorage.wr_hl=localStorage.wr_hl==='0'?'1':'0';hlRun();dockRender()}}),mk('button','',{textContent:(dockAuto?'☑':'☐')+' Следить за курсором',onclick:()=>{dockAuto=!dockAuto;dockRender()}}),mk('button','',{textContent:'🤖 Сверить текст с лором',onclick:aiCheckText}));
+ ft.append(mk('button','',{textContent:(localStorage.wr_hl==='0'?'☐':'☑')+' Подсвечивать имена',onclick:()=>{localStorage.wr_hl=localStorage.wr_hl==='0'?'1':'0';hlRun();dockRender()}}),mk('button','',{textContent:(dockAuto?'☑':'☐')+' Следить за курсором',onclick:()=>{dockAuto=!dockAuto;dockRender()}}));
  dock.append(ft);
 }
 let caretT=0;
@@ -4145,16 +3894,6 @@ function hlRun(){
 }
 let hlT=0;new MutationObserver(()=>{clearTimeout(hlT);hlT=setTimeout(hlRun,900)}).observe(ed,{childList:true,subtree:true,characterData:true});
 setTimeout(()=>{try{load();applyBook();hlRun()}catch(e){}},2200);
-function aiCheckText(){
- aiRun('🤖 Сверка главы с лором',async P=>{
-  const b=book();const txt=(ed.innerText||'').trim();if(!txt){P.reset('🤖 Сверка главы с лором');P.bx.append(mk('div','',{textContent:'Откройте документ с текстом главы.'}),mk('button','tip',{textContent:'Закрыть',onclick:P.cl}));return}
-  const found=b.ents.filter(e=>countMentions(txt,e)>0).slice(0,14);
-  let o='КНИГА «'+b.name+'». Сюжетный год: '+b.now+'.\nКАРТОЧКИ ПЕРСОНАЖЕЙ И МЕСТ, УПОМЯНУТЫХ В ГЛАВЕ:\n';found.forEach(e=>{o+=entBrief(e,true)+'\n'});
-  o+='\nТЕКСТ ГЛАВЫ:\n'+txt.slice(0,9000);
-  const ans=await aiCall(SYS,o.slice(0,20000)+'\n\nСверь текст главы с карточками: внешность, возраст, жив или мёртв, связи, места, даты, названия. Найди расхождения и нестыковки. Ответь маркированным списком (до 10 пунктов): что в тексте, что в карточке, как исправить. Если расхождений нет — так и скажи.');
-  P.reset('🤖 Сверка главы с лором');P.bx.append(mk('div','',{textContent:ans,style:'white-space:pre-wrap;line-height:1.5'}),mk('button','tip',{textContent:'Закрыть',style:'margin-top:12px',onclick:P.cl}));
- });
-}
 function bibleHtml(b){
  const E=s=>esc(String(s==null?'':s));
  let h='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E(b.name)+' — Библия мира</title><style>body{font-family:Georgia,serif;max-width:840px;margin:0 auto;padding:24px;color:#222;line-height:1.5}h1{font-size:36px;margin:0}h2{border-bottom:2px solid #999;padding-bottom:4px;margin-top:44px}.card{border:1px solid #bbb;border-radius:14px;padding:14px 16px;margin:18px 0;page-break-inside:avoid}.hd{display:flex;gap:14px;align-items:center}.hd img,.ph{width:86px;height:86px;border-radius:50%;object-fit:cover;flex:none}.ph{display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff}td{padding:2px 14px 2px 0;vertical-align:top}.q{font-weight:bold;margin:10px 0 2px}.mp{position:relative;margin:14px 0}.mp img{width:100%;display:block}.pn{position:absolute;transform:translate(-50%,-50%);background:#e11d48;color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;font:700 12px/24px sans-serif}.cover{text-align:center;padding:40px 0}.cover img{max-width:320px;border-radius:12px}@media print{h2{page-break-before:always}.cover{page-break-after:always}}</style>';
@@ -4180,6 +3919,193 @@ function bibleMenu(b){
   mk('button','tip',{textContent:'⬇︎ Скачать как веб-страницу (.html)',onclick:()=>{dl(safeName(b.name)+' — Библия мира.html',bibleHtml(b),'text/html');P.cl()}}),mk('button','tip',{textContent:'Отмена',onclick:P.cl}));
 }
 (function(){const bt=document.createElement('button');bt.id='dockBtn';bt.textContent='📇';bt.title='Лор рядом с текстом';bt.dataset.l='Лор';bt.onclick=()=>{if(dock&&dock.classList.contains('show'))dockClose();else dockOpen()};const w=$('worldBtn');if(w)w.after(bt)})();
+
+const OPT={
+char:[
+['Имя дала бабка — оно значит «упрямый».','Имя взял сам, а настоящее скрывает.','Друзья зовут по прозвищу, враги — по имени отца.','Имя означает «рассвет», но пророчит беду.'],
+['Шрам через бровь.','Глаза разного цвета.','Привычка прятать левую руку.','Слишком спокойный взгляд для своего возраста.'],
+['Тридцать лет; последние пять — наёмником у границы.','Двадцать; пять лет учился ремеслу у чужого мастера.','Сорок пять; пять лет прятался под чужим именем.','Тридцать пять; пять лет искал пропавшего брата.'],
+['Низкий, ровный голос; говорит мало.','Быстро и с шутками, чтобы не отвечать по сути.','Старомодные слова и пословицы.','Шёпотом, даже когда злится.'],
+['Вернуть родовой дом.','Отомстить за гибель семьи.','Заработать на свободу.','Доказать, что он чего-то стоит.'],
+['Ему нужно простить себя.','Ему нужен дом, а не победа.','Ему нужно научиться доверять.','Ему нужно признать, что он не один виноват.'],
+['Боится быть забытым.','Боится стать тем, кем был отец.','Боится одиночества.','Боится, что его любовь опасна для других.'],
+['Пойдёт на ложь, но не на предательство друга — пока не придётся выбирать.','Солжёт и украдёт, но не поднимет руку на безоружного.','Готов потерять всё, кроме слова, данного умирающему.','Не убьёт ребёнка — даже ради спасения целого города.'],
+['Запах дыма от очага и мамина песня.','Холодный пол храма и эхо шагов.','Первая охота и вкус крови на губах.','Дорога в телеге, пыль и чужие лица.'],
+['Потерял семью в пожаре.','Предал человека, которому клялся.','Выжил там, где погибли все остальные.','Узнал правду о своём происхождении.'],
+['Он убил по ошибке невиновного — знает только один свидетель.','Он не тот, за кого его принимают.','Он знает, где спрятан клад, но никому не говорит.','Он когда-то служил врагу.'],
+['Должен жизнь незнакомцу, которого так и не нашёл.','Должен деньги ростовщику, у которого сила.','Должен прощение сестре.','Должен объяснение другу, который считает его мёртвым.'],
+['Упорство — но оно делает его слепым к чужой боли.','Доброта — но ею пользуются.','Хитрость — но он не умеет остановиться.','Храбрость — но она граничит с безрассудством.'],
+['Трижды стучит по столу перед важным решением.','Не садится спиной к двери.','Носит амулет, о котором молчит.','Всегда оставляет последний кусок хлеба.'],
+['Смешит нелепость и неудачи, выводит — высокомерие.','Смешат дети, выводит — ложь в глаза.','Смешат собственные ошибки, выводит — жалость.','Смешит чужая гордость, выводит — шум.'],
+['«Я ни в чём не виноват».','«Мне никто не нужен».','«Я скоро всё исправлю».','«Это всё ради других».'],
+['Любит сестра — за доброту; ненавидит бывший друг, и в чём-то он прав.','Любит старый наставник; ненавидит соперник, которого он когда-то унизил.','Любят дети двора; ненавидит купец, чьё дело он разрушил.','Никто не любит открыто, но один враг уважает.'],
+['Принадлежит клану по рождению, но тяготится его долгами.','Служит городу, который его не принимает.','Присягнул государству, но не верит в правителя.','Состоит в гильдии, чьи правила уже давят.'],
+['Мнение матери, которой давно нет.','Мнение врага, который видит его насквозь.','Мнение ученика.','Мнение того, кого он предал.'],
+['В начале он ждёт приказов, в конце — сам решает.','В начале жестокий, в конце — готов прощать.','В начале одинок, в конце — окружён людьми.','В начале верит всему, в конце — только себе.'],
+['Выбор между другом и долгом — он потеряет одного из них.','Выбор между властью и семьёй.','Выбор между правдой и безопасностью.','Выбор между местью и миром.'],
+['Нож отца, огниво и письмо без адреса.','Пара монет, амулет, обгоревший ключ.','Ничего, кроме медальона с портретом.','Рисунок сына и стёртый компас.']
+],
+mage:[
+['Врождённый дар, проснулся в детстве.','Выучился у отшельника, заплатив годами службы.','Получил силу по договору — и срок почти истёк.','Сила живёт в предмете, который он носит.'],
+['Огонь и свет, но не умеет лечить.','Лечит раны, но не может защититься.','Управляет ветром, но боится замкнутых пространств.','Читает чужие воспоминания, но не умеет их стирать.'],
+['Платит памятью: за каждое заклинание теряет день жизни.','Платит телом: слабеет и седеет.','Платит временем: старится быстрее.','Платит совестью: каждый раз сложнее остановиться.'],
+['Вспышка света и запах озона.','Холод по коже, тишина и иней.','Гул под ногами и звон в ушах.','Воздух дрожит, как над костром.'],
+['Старый маг, ушедший в горы, — он не успел научить защите от собственной силы.','Мать, которая запретила ему углубляться в тёмные школы.','Школа ордена, где не учили этике.','Книга без автора.'],
+['Орден Серых башен — расходится с ним в вопросе запретной магии.','Школа стихий — но считает её догмы устаревшими.','Не состоит ни в одном ордене, считает себя «отступником».','Традиция жрецов — но не верит в их богов.'],
+['Сжёг деревню, пытаясь остановить пожар.','Не спас ученика.','Открыл портал, который не смог закрыть.','Усомнился и отступил в решающий момент.'],
+['Спит три дня, пока сила возвращается.','Берёт силу у ближних, прося прощения вслед.','Идёт на ложь и хитрость вместо магии.','Прячется в мастерской и никого не принимает.'],
+['Боится потерять контроль над даром.','Боится, что дар исчезнет.','Боится людей без магии — они не боятся его.','Боится, что окажется не тем, кем считают.'],
+['Мастерская: травы, перья, пыльные свитки; в карманах — мел и стёртый амулет.','Мастерская в подвале; в карманах семена и ключ от несуществующей двери.','Мастерская на башне; в карманах только соль и нож.','Всё в сумке: склянки, бинты и записки.'],
+['Уважают — но боятся.','Используют, как инструмент, и забывают.','Считают шарлатаном.','Относятся как к чудовищу.'],
+['Читал запретную книгу — знает наставник.','Скрыл смерть ученика — знает один слуга.','Использовал магию на человеке без согласия.','Поклялся не применять силу — и нарушил.'],
+['Служит городскому совету, но тайно работает на другого.','Прячется от ордена, который хочет его силу.','Служит богу, которого стыдится.','Служит только самому себе — пока.'],
+['Ученик, ушедший к врагам.','Соперник по школе, который знает все его слабости.','Девочка, которую он вытащил из пожара.','Старый товарищ, предавший его.']
+],
+god:[
+['Среди людей — Владыка Огня; на юге — Старый Ткач; прозвище «Молчаливый».','Имя забыто, остались только прозвища.','В разных землях его зовут по-разному, и это вызывает споры.','Три имени: детское, жреческое и тайное.'],
+['Властвует над огнём и ремеслом.','Властвует над судьбой и случаем.','Над смертью и памятью.','Над морем и торговлей.'],
+['Статуи изображают старика с факелом; жрецы убрали шрамы.','В иконах — женщина с завязанными глазами.','Нет образа — только символ.','Изображают зверем, хотя в видениях он — человек.'],
+['Милосерден, но не прощает измены.','Ревнив и мстителен.','Равнодушен — для него люди как песок.','Лукав и любит испытывать.'],
+['Молитва перед рассветом; жертвуют хлеб и вино; запрещено лгать у огня.','Шёпотом, на коленях; в жертву — ценные вещи; запрещено носить красное.','Песнопения и танец; жертвы животным; запрет на ночное пение.','Молчат; приносят в дар годы жизни.'],
+['Храм в скале, где всегда горит неугасимый огонь.','Храм в сердце города, построенный на древних руинах.','Храм на острове, куда пускают раз в год.','Храм без крыши — под открытым небом.'],
+['Праздник зимнего огня; пост в месяц жертвы; паломничество к горе.','Праздник урожая, пост перед войной.','Весенний ход к реке.','Ночь Звёздного бдения.'],
+['Жрецы — потомки первого пророка; скрывают, что бог молчит уже сто лет.','Жрецы получили власть от королей и служат им.','Жрецы владеют лекарским искусством, но удерживают его.','Жрецы подделывают чудеса.'],
+['Возник из первой искры, когда мир ещё был пуст.','Был смертным героем, вознесённым после гибели.','Вышел из моря, породив других богов.','Был создан людьми — они об этом забыли.'],
+['Любят рассказывать о победе над чудовищем; замалчивают, что чудовище было его братом.','Любят про милосердие; скрывают жестокие жертвы.','Любят про любовь к смертной; замалчивают её судьбу.','Любят историю основания; замалчивают предательство.'],
+['Враг — бог тьмы; возлюбленная — богиня моря.','Соперник — брат-близнец.','Старый друг, которого предал.','Нет врагов — всех забыли.'],
+['Существует, но давно не отвечает.','Не существует — жрецы выдумали.','Существует и отвечает, но странным способом.','Никто не знает, и это тревожит жрецов.'],
+['Исцеление больных — ценой чужой судьбы.','Огонь с неба — но выгорает весь урожай.','Воскрешение — в обмен на годы жизни.','Предсказания — всегда с подвохом.'],
+['Мир потеряет надежду, остальные боги станут сильнее.','Ничего — люди найдут других.','Огонь погаснет по всей земле.','Начнётся война за освободившуюся власть.'],
+['Народ севера, считающий себя «детьми огня».','Герой, который не знает, что избран.','Целое сословие ремесленников.','Дом правителя.'],
+['Ересь о том, что бог — смертный человек.','Ересь о безличном боге.','Ересь, что надо молиться не ему, а его врагу.','Ересь о том, что богов было двое, а не один.']
+],
+clan:[
+['Название значило «серые волки» — первые члены были изгнанниками.','Название — фамилия основателя.','Название — клятва, ставшая именем.','Старое слово, смысл которого забыли.'],
+['Волчий след на красном поле: в честь первой победы.','Три чёрных кольца: символ единства.','Белый ключ: в память о спасении города.','Красный шнур на запястье.'],
+['«Один за всех» — но давно не правда.','«Кровь за кровь» — и это пугает союзников.','«Верность дороже золота» — пока золота нет.','«Мы помним» — но никто не помнит что.'],
+['Легенда: основал герой; правда: беглый вор.','Легенда: дар богов; правда: наследство от разграбленной казны.','Легенда: чудо в бою; правда: подкуп.','Легенда: пророчество; правда: случайность.'],
+['Принимают по крови, через испытание; исключение хуже смерти.','Принимают по рекомендации троих; исключают, лишая имени.','Принимают только детей членов; изгнание — приговор.','Принимают за долг службы; исключают — выгоняя в пустыню.'],
+['Глава — старейшина рода; решения принимает казначей.','Глава избран голосованием; на деле всё решает его сын.','Глава — наследственный; реальный голос у советницы.','Глава — тень, правит совет.'],
+['Браки только внутри клана; имена по предкам; клятвы на ножах.','Браки по договору; имя меняют после испытания; хоронят на закате.','Всё делится по праву старших.','Клятвы на хлебе и соли.'],
+['Все дети у очага делят хлеб и поют старую песню.','Гостя встречают тремя глотками воды.','Каждый вечер называют имена павших.','Перед едой — молчание.'],
+['Уважают за честность в торговле; боятся за жестокость к должникам.','Уважают за храбрость; боятся за мстительность.','Уважают за знания; боятся за тайны.','Уважают за щедрость; боятся за связи.'],
+['Торговля солью и пошлины; деньги даёт купец, о котором молчат.','Наёмничество и охрана караванов.','Ремесло и поставки двору.','Контрабанда.'],
+['Слабость — старая клятва, которую враги знают.','Слабость — долги.','Слабость — раскол между сыновьями главы.','Слабость — зависимость от одного поставщика.'],
+['Враги — соседний клан из-за межи; союзники — гильдия, но дружба шаткая.','Враги — королевский род; союзники — торговцы.','Враг — бывший союзник, предавший сто лет назад.','Союзники — все, пока им выгодно.'],
+['Молодые хотят открыться миру, старые — держаться традиций.','Спор о наследнике.','Спор о союзе с врагом.','Спор о вере.'],
+['Предательство при осаде, о котором детям не рассказывают.','Убийство гостя, нарушившее закон гостеприимства.','Продажа соплеменников в рабство.','Трусость главы в решающем бою.'],
+['Младшая дочь, которая спорит со старшими и права.','Суровый старый воин с добрым сердцем.','Казначей, который воровал ради голодных.','Бастард, который стал лучшим.'],
+['Реликвия — меч, который не вынимают; проклятие: лидер не доживает до старости.','Пророчество о возвращении «потерянного сына».','Талисман, дающий удачу — но только на время.','Проклятие: клан не может покинуть долину.']
+,
+['Создана для защиты торговых путей; обещала членам долю прибыли и защиту.','Создана ремесленниками ради общих цен.','Создана ради тайной цели, о которой знает один.','Создана после войны, чтобы никто не остался один.'],
+['Законна — платит налог и служит городу.','Терпима — пока не мешает власти.','Вне закона — работает в тени.','Власть её боится и прикармливает.'],
+['Не лгать своим; не брать чужих заказов; не называть имени главы — нарушают первое.','Платить взнос; хранить тайну; не вмешиваться в войны — чаще нарушают тайну.','Помогать брату; не трогать невиновных; не предавать — нарушают третье.','Три правила — одно важнее: не уходить без разрешения.'],
+['Ученик → подмастерье → мастер → старейшина; нужен голос троих.','Рядовой → доверенный → капитан → тень.','Низшие звания получают за срок, высшие — за заслугу.','Ранги по цвету пояса.'],
+['Привилегии: защита и жильё; обязанности: десятина и служба в беде.','Привилегии: доступ к редким товарам; обязанности: хранить тайну.','Привилегии: право голоса; обязанности: платить взносы.','Привилегии: право на мщение клана.'],
+['Штаб в старом амбаре: пахнет смолой и воском, слышно эхо шагов.','Штаб под рынком — тёмный, влажный.','Штаб в башне над городом.','Штаб в таверне, о которой никто не знает.'],
+['Два пальца к виску и слово-пароль.','Татуировка на запястье.','Кольцо с трещиной.','Фраза, которую не поймёт чужак.'],
+['Что глава на самом деле не умеет читать.','Что казначей — шпион.','Что штаб построен на костях.','Что у основателя есть тайная дочь.'],
+['Тайное дело — шпионаж на соседнее королевство.','Тайна — фальшивая монета.','Тайный культ, правящий из тени.','Тайный долг перед могущественным врагом.'],
+['Предатель выдал список членов; его изгнали и вырезали имя.','Предатель продал секрет — его до сих пор ищут.','Предатель выжил, живёт под чужим именем.','Предательство замяли, ради репутации.'],
+['Распадётся на враждующие группы.','Организацию поглотит сильнейший соперник.','Главным станет заместитель, и всё изменится.','Организация выживет — она больше одного человека.']
+],
+city:[
+['Стоит на слиянии двух рек — здесь удобно торговать.','На перевале — через него идёт единственный путь.','У рудника — город вырос вокруг шахты.','У святыни, куда идут паломники.'],
+['Дым, речной ил и запах хлеба; гул рынка.','Соль, рыба и крики чаек.','Холодный камень, колокольный звон.','Пыль, жара и специи.'],
+['Богатые на холме, бедные у реки; граница — старая стена.','Кварталы по ремёслам; невидимая граница — мост.','Верхний и нижний город, между ними лестница.','Район иностранцев, куда не ходят местные.'],
+['Главная площадь с фонтаном и виселицей.','Башня с часами.','Собор или храм.','Рыночная аркада.'],
+['Холодные зимы — дома с толстыми стенами; едят сытное.','Жара — все спят днём, живут ночью.','Дожди — улицы на сваях.','Ветра — окна маленькие, двери низкие.'],
+['Живёт торговлей.','Живёт ремеслом — оружейники.','Живёт верой и паломниками.','Живёт войной и наёмниками.'],
+['Редкие специи.','Лучшие клинки.','Книги и карты.','Лекарства, которых нет в других местах.'],
+['Густая похлёбка и тёмный эль.','Копчёная рыба и медовуха.','Пряные пирожки и горячий чай.','Солёный сыр и красное вино.'],
+['Ярмарка урожая; день реки; ночь огней.','Праздник мастеров; шествие гильдий.','Карнавал в маскировке.','Поминальный день с песнями.'],
+['Растягивают гласные; носят красные ленты.','Говорят быстро, глотая окончания.','Говорят с акцентом северных земель.','Узнают по походке — моряцкой.'],
+['Официально — бургомистр; на деле — глава гильдии.','Официально — король; на деле — наместник.','Официально — совет старейшин; на деле — один купец.','Официально — жрец; на деле — его казначей.'],
+['Стража — но она берёт взятки у воров.','Стража не заходит в портовый район.','Порядок держит гильдия, у неё свой суд.','Стражей мало, и они бездействуют.'],
+['Порт контролирует «Чёрный цех».','Рынок — «Три брата».','Ночью — слепой старик.','Всё делят две банды.'],
+['Под городом — старая канализация и забытый храм.','Под стенами — склеп древних королей.','Под городом — пещеры с подземным озером.','Внутри стен — замурованная башня.'],
+['Легенда о призраке на мосту.','Легенда о золотом коне.','Легенда о проклятом колодце.','Легенда о святом, который спас город.'],
+['Район сгорел сто лет назад; помнит одна семья.','Старую стену разобрали на дома.','Площадь перестроили после бунта.','Храм перенесли.'],
+['Бедность — нищие на каждом углу.','Страх — перед набегами.','Долги — город заложен купцам.','Чума — недавняя, но память свежа.'],
+['Продержится месяц — припасов хватит; ворота откроет страж за золото.','Продержится недолго — внутри раскол.','Выдержит — стены крепкие; но предаст советник.','Сдастся сразу.']
+],
+state:[
+['Королевство Ардан; жители зовут себя ардами; соседи — «серые».','Империя; самоназвание «Союз»; прозвище — «Железные».','Республика; жители — «свободные».','Княжество; соседи зовут «горцами».'],
+['Границы: горы на севере, море на юге; богатства — железо и лес.','Равнины с пшеницей; границы по рекам.','Пустыни и оазисы.','Острова и проливы.'],
+['Три народа и две веры; уживаются шатко.','Один народ, много языков.','Много народов, один язык — язык торговли.','Народ и пришлые, которых не любят.'],
+['На бумаге — республика; на практике — власть одного рода.','На бумаге — монархия; на деле — власть казначеев.','На бумаге — совет; на деле — армия.','На бумаге — демократия; на деле — подкуп.'],
+['Столица на реке — торговый путь.','Столица в горах — защита.','Столица у храма — там коронуют.','Столица в центре — компромисс провинций.'],
+['Правитель получил власть по праву рождения.','Захватил власть переворотом.','Избран советом после смерти предшественника.','Правит регент при малолетнем наследнике.'],
+['Власть передаётся старшему сыну; оспаривает младший брат.','По выбору совета; оспаривает армия.','По старейшему в роду.','По жребию.'],
+['Армия — наёмники и ополчение; сражаются за плату.','Армия из знати; сражаются за честь.','Армия — рекруты; сражаются из страха.','Армия — профессионалы; сражаются за государство.'],
+['Казнят за измену; прощают за долг.','Казнят за кражу у короны; прощают убийство в поединке.','Казнят за ересь; прощают бедность.','Казнят за лжесвидетельство.'],
+['Налоги платят крестьяне; не платят знать и купцы.','Платят все, но торговцы откупаются.','Платят только города.','Налог собирают церковники.'],
+['Богато железом и лесом; бедно хлебом; вывозит металл.','Богато зерном; бедно оружием.','Богато торговлей; бедно землёй.','Богато золотом; бедно людьми.'],
+['Золотые кроны; серебру не доверяют.','Бумажные расписки; металлу не доверяют.','Соль и зерно как валюта.','Монеты соседей.'],
+['Друзья — торговые города; враги — соседняя империя; должен банкирам.','Друг один — и тот ненадёжный.','Враги везде; кредиторы — жрецы.','Друзья — кланы, враги — король.'],
+['Миф: основан героем; правда: беглый вор и случай.','Миф: дар богов; правда: наследие чужой империи.','Миф: чудесное спасение; правда: договор.','Миф: единство; правда: завоевание.'],
+['Соседи: «гордецы»; о себе: «упрямые».','Соседи: «лжецы»; о себе: «хитрые».','Соседи: «жестокие»; о себе: «справедливые».','Соседи: «слабаки»; о себе: «миролюбивые».'],
+['Казна пуста.','Правитель болен.','Назревает голод.','Идёт тайная вербовка в армию врага.'],
+['Северная — налоги слишком высоки.','Южная — другая вера.','Восточная — торговцы без прав.','Приграничная — забыта армией.'],
+['Начнётся борьба братьев; армия колеблется.','Назначат регента.','Совет объявит республику.','Столица взорвётся.'],
+['Запрещает чужую веру — боится потерять власть.','Запрещает чтение карт — боится бегства.','Запрещает оружие горожанам — боится бунта.','Запрещает песни — боится памяти.']
+],
+loc:[
+['Древний лес.','Горный перевал.','Руины замка.','Морской утёс с маяком.'],
+['Утром — туман; днём — солнечно; ночью — звёзды видны близко.','Весной цветёт, зимой — замерзает.','Всегда в тени.','Меняется с приливом.'],
+['Запах хвои и влаги; тишина, прерываемая криками птиц.','Гул ветра; холодный камень.','Соль и водоросли; шум прибоя.','Запах пыли и старого дерева.'],
+['Тропа через болото — три дня пешком.','Дорога платная — платит каждый.','Только на лодке.','Дорога — известна только местным.'],
+['Живёт отшельник.','Бывают контрабандисты.','Избегают все — считают проклятым.','Живёт целый народ, о котором мало знают.'],
+['Растёт редкая трава, лечащая раны.','Живёт белый олень.','Добывают чёрное серебро.','Нет ничего особенного — но ценится как убежище.'],
+['Нельзя приходить с оружием.','Нельзя называть место вслух.','Нужно оставить дар.','Нельзя оставаться на ночь.'],
+['Здесь была битва; остались кости и ржавые мечи.','Здесь исчез караван.','Здесь жил древний маг.','Здесь основали первый город.'],
+['Легенда: здесь спит король; правда: здесь спрятан клад.','Легенда: проклятие; правда: болезнь.','Легенда: святой; правда: преступник.','Легенда: чудо; правда: обман.'],
+['Опасно: обвалы и звери; ценное: редкая руда.','Опасно: болото; ценное: старинная карта.','Опасно: люди; ценное: убежище.','Опасно: магия; ценное: знания.'],
+['Изменит взгляд героя на смерть; оставит здесь оружие.','Научит его терпению; оставит страх.','Покажет прошлое; оставит имя.','Сломает его уверенность; оставит спутника.']
+],
+artifact:[
+['Меч «Рассвет»; раньше — «Клык».','Кольцо без названия; раньше — «Слеза».','Книга «Безымянная»; раньше — «Дневник».','Корона; раньше — «Венец вора».'],
+['Тёмный металл, тёплый в руке, пахнет грозой.','Холодный камень, тяжёлый, пахнет дымом.','Кость, лёгкая, шепчет.','Стекло с трещиной, звенит.'],
+['Освещает тьму, но привлекает тварей.','Лечит, но забирает память.','Подчиняет, но слабеет.','Показывает правду, но ослепляет.'],
+['Требует кровь.','Требует ложь.','Требует память о близких.','Требует одиночества.'],
+['Создан кузнецом в обмен на жизнь сына.','Создан магами для войны.','Создан богом как дар.','Создан случайно.'],
+['Прошёл через пять королей, каждый погиб.','Был у вора, потом у жреца.','Принёс беду всем, кто жил рядом.','Передавался в одной семье, пока не пропал.'],
+['Потерян в бою; найден крестьянином.','Спрятан в храме; найден монахом.','Утонул; поднят рыбаками.','Украден; найден в схроне.'],
+['Лживая легенда: «непобедим».','Лживая легенда: «приносит счастье».','Лживая легенда: «создан богом».','Лживая легенда: «ничего не стоит».'],
+['Хочет король — для власти.','Хочет орден — чтобы уничтожить.','Хочет вор — для продажи.','Хочет мать — вернуть сына.'],
+['Знает старый маг; остальные считают безделушкой.','Знает жрец; прячет.','Знает только герой — и ещё не понял.','Никто не знает.'],
+['Уничтожить можно в вулкане; никто не дошёл.','Нужна кровь создателя — он мёртв.','Нужно слово, которое утеряно.','Нельзя — он вернётся.'],
+['Поможет герою, но будет опасно; изменит выбор.','Станет искушением.','Приведёт к врагу.','Вынудит жертвовать.']
+],
+world:[
+['Книга о цене свободы.','Книга о прощении.','Книга о том, как рушатся империи.','Книга о дружбе, которая выживает.'],
+['Можно ли строить мир на лжи?','Что делает человека достойным власти?','Как жить после предательства?','Где граница между долгом и свободой?'],
+['Мрачный; читатель останется с тихой горечью.','Героический; чувство победы.','Ироничный; улыбка сквозь слёзы.','Камерный; странное тепло.'],
+['Мир, где солнце не заходит три месяца.','Мир, где умершие остаются тенями.','Мир, где магия — ресурс, который заканчивается.','Мир, где время течёт по-разному.'],
+['Магия — энергия из живых существ; платят слабейшие.','Магия — договор с духами; платят память.','Технология — паровые механизмы; платят шахтёры.','Магия — редкий дар; платят одарённые одиночеством.'],
+['Две луны; сезоны — не по году, а по приливам.','Ночь длится месяц.','Реки текут в гору.','Растения светятся.'],
+['Самый популярный — мир создан из слёз; запретный — богов убили люди.','Мир возник из песни.','Мир — тело умершего великана.','Мир создан дважды.'],
+['Угроза — пробуждение древнего зла; знают единицы.','Угроза — голод.','Угроза — война богов.','Угроза — исчезновение магии.'],
+['Нельзя купить — прощение.','Нельзя купить — память.','Нельзя купить — имя.','Нельзя купить — время.'],
+['Падение столицы разделило историю; победители переписали её.','Великая чума.','Смерть последнего короля.','Закрытие порталов.'],
+['Старый долг за предательство; нерешённая граница.','Месть за казнь.','Спор о вере.','Разорённые земли.'],
+['Тайна: настоящая причина войны; выйдет — рухнет легитимность династии.','Тайна: бог мёртв.','Тайна: основатель города — преступник.','Тайна: магия — иллюзия.'],
+['Хлеб с солью, горячий отвар; верят в предков; боятся ночи.','Каша и мёд; верят в удачу; боятся долгов.','Рыба и вино; верят в море; боятся тумана.','Кислое молоко; верят в приметы; боятся чужих.'],
+['«Пусть путь будет ровным» — приветствие; ругательства по богам; пословица про волка.','«Огонь тебе в дом»; брань по матери; «Вода камень точит».','«Ступай тихо»; ругань по долгам; «Кто спешит — опоздает».','«Живи долго»; «Чтоб тебе пусто»; «Не буди лихо».'],
+['Праздник первого снега; причина забыта: раньше это был день траура.','Праздник урожая; забыто: это день заключения мира.','Праздник свечей; забыто: день большой беды.','Праздник маски; забыто: день бунта.'],
+['Время — по ударам колокола; расстояние — в днях пути; валюта — соль и зерно.','Время — по луне; деньги — серебряные кроны.','Время — по звёздам; расчёт — на ракушки.','Время — по храму; деньги — расписки.']
+]
+};
+const FVAL={'Пол':['Мужской','Женский','Другое'],'Раса':['Человек','Эльф','Гном','Полукровка'],'Телосложение':['Худое','Среднее','Крепкое','Массивное'],'Волосы':['Тёмные','Русые','Светлые','Рыжие','Седые'],'Глаза':['Карие','Серые','Голубые','Зелёные'],'Рост':['Низкий','Средний','Высокий'],'Оружие':['Меч','Лук','Кинжал','Посох'],'Стихия':['Огонь','Вода','Воздух','Земля','Свет','Тьма'],'Форма правления':['Монархия','Республика','Империя','Теократия','Олигархия'],'Климат':['Холодный','Умеренный','Жаркий','Влажный','Сухой'],'Опасность':['Низкая','Средняя','Высокая','Смертельная'],'Материал':['Сталь','Бронза','Кость','Камень','Дерево','Стекло'],'Ступень силы':['Ученик','Адепт','Мастер','Архимаг']};
+
+let OPTMAP=null;
+function optRow(type,id,t1){
+ if(!OPTMAP){OPTMAP={};Object.keys(OPT).forEach(k=>{const flatq=k==='world'?WQB.flatMap(s=>s.qs):(QB[k]||[]).flatMap(s=>s.qs);OPTMAP[k]={};flatq.forEach((q,i)=>{if(OPT[k][i])OPTMAP[k][q.id]=OPT[k][i]})})}
+ const opts=(OPTMAP[type]||{})[id];if(!opts||!opts.length)return null;
+ const row=mk('div','opts');let off=0;
+ const draw=()=>{row.replaceChildren();for(let k=0;k<Math.min(3,opts.length);k++){const o=opts[(off+k)%opts.length];row.append(mk('button','chip opt',{textContent:o,onclick:()=>{const cur=t1.value.trim();t1.value=cur?cur+'\n'+o:o;t1.dispatchEvent(new Event('input'))}}))}if(opts.length>3)row.append(mk('button','chip',{textContent:'🎲 Другие',onclick:()=>{off=(off+3)%opts.length;draw()}}))};
+ draw();return row;
+}
 function addEntity(type){
  const n=prompt(TM[type].add+' — как назвать?','');
  if(!n||!n.trim())return;
@@ -4268,12 +4194,13 @@ function editor(c,e){
    mk('button','',{textContent:'🎲 Случайный вопрос',style:'flex:1',onclick:()=>randQ(e)}),
    mk('button','',{textContent:'👁 Карточка',onclick:()=>{ui.mode='view';render()}}),mk('button','',{textContent:'📋 Копия',onclick:()=>dupEntity(e)}),mk('button','',{textContent:'🗑',title:'Удалить',onclick:()=>{if(confirm('Удалить «'+e.name+'»?')){const b=book();b.ents=b.ents.filter(x=>x.id!==e.id);b.ents.forEach(x=>{x.links=(x.links||[]).filter(l=>l.to!==e.id);Object.keys(x.rel||{}).forEach(k=>x.rel[k]=x.rel[k].filter(z=>z!==e.id))});save();ui.eid=null;ui.hist=[];render()}}})));
  c.append(top);
- const ab=mk('div','box');ab.append(mk('h3','',{textContent:'🤖 ИИ-помощник'}),mk('div','row2','',mk('button','',{textContent:'🪄 Черновик ответов',style:'flex:1',onclick:()=>aiFill(e)}),mk('button','',{textContent:'💬 Что продумать',style:'flex:1',onclick:()=>aiAsk(e)})));
- c.append(ab);
  const fb=mk('div','box');fb.append(mk('h3','',{textContent:'📋 Быстрые факты'}));
  const fdl=el('datalist',{id:'dl_f_'+e.type});(FACTS[e.type]||[]).forEach(x=>fdl.append(el('option',{value:x})));fb.append(fdl);
  (e.facts||[]).forEach((f,i)=>{const k=mk('input','',{type:'text',value:f.k,placeholder:'Поле',style:'flex:1',oninput:x=>{f.k=x.target.value;save()}});k.setAttribute('list','dl_f_'+e.type);
-  fb.append(mk('div','row2','',k,mk('input','',{type:'text',value:f.v,placeholder:'Значение',style:'flex:2',oninput:x=>{f.v=x.target.value;save()}}),mk('button','',{textContent:'✕',onclick:()=>{e.facts.splice(i,1);save();render();ui.keep=true}})))});
+  const vi=mk('input','',{type:'text',value:f.v,placeholder:'Значение',style:'flex:2',oninput:x=>{f.v=x.target.value;save()}});
+  k.onchange=()=>{if(FVAL[f.k]){render();ui.keep=true}};
+  if(FVAL[f.k]){const dv=el('datalist',{id:'dlv_'+i});FVAL[f.k].forEach(x=>dv.append(el('option',{value:x})));fb.append(dv);vi.setAttribute('list','dlv_'+i)}
+  fb.append(mk('div','row2','',k,vi,mk('button','',{textContent:'✕',onclick:()=>{e.facts.splice(i,1);save();render();ui.keep=true}})))});
  fb.append(mk('div','row2','',mk('button','',{textContent:'＋ Факт',onclick:()=>{e.facts.push({k:'',v:''});save();render();ui.keep=true}}),mk('button','',{textContent:'⚡ Типовые поля',onclick:()=>{const have=e.facts.map(f=>f.k);(FACTS[e.type]||[]).forEach(k=>{if(!have.includes(k))e.facts.push({k,v:''})});save();render();ui.keep=true}})));
  c.append(fb);
  c.append(relBox(e,true));
@@ -4291,10 +4218,11 @@ function editor(c,e){
   box.append(mk('div','sec',{textContent:s.title}));
   s.qs.forEach(q=>{const w=mk('div','q');w.dataset.q=q.id;
    const t1=ta(e.f[q.id],'',v=>{e.f[q.id]=v;e.t=Date.now();save();upd()});
-   w.append(mk('div','qh','',mk('label','',{textContent:q.t}),mk('button','aib',{textContent:'✨',title:'Предложить варианты ответа',onclick:()=>aiSuggest(e,q,t1)})),t1);box.append(w)});
+   w.append(mk('label','',{textContent:q.t}),t1);{const orow=optRow(e.type,q.id,t1);if(orow)w.append(orow)}box.append(w)});
  });
  (e.xq||[]).forEach((x,i)=>{const w=mk('div','q');const t1=ta(x.a,'',v=>{x.a=v;save()});w.append(mk('div','qh','',mk('label','',{textContent:x.q}),mk('button','aib',{textContent:'✕',title:'Убрать вопрос',onclick:()=>{e.xq.splice(i,1);save();render();ui.keep=true}})),t1);
   if(i===0)box.append(mk('div','sec',{textContent:'Свои вопросы'}));box.append(w)});
+ box.append(mk('button','',{textContent:'＋ Свой вопрос',style:'margin-top:10px',onclick:()=>{const q=prompt('Ваш вопрос к этой карточке:','');if(q&&q.trim()){e.xq.push({q:q.trim(),a:''});save();render();ui.keep=true}}}));
  c.append(box);
  function upd(){const pp=prog(e);bar.firstChild.style.width=pp.p+'%';pt.textContent='Раскрыто '+pp.a+' из '+pp.n+' вопросов'}
  c.append(linksBox(e));
@@ -4326,15 +4254,8 @@ function linksBox(e){
 }
 function overview(c){
  const b=book();
- const bb=mk('div','box');
- const bs=mk('select','',{onchange:x=>{if(x.target.value==='__new'){wizard();return}db.cur=x.target.value;applyBook();save();ui.eid=null;render()}});
- db.books.forEach(x=>bs.append(el('option',{value:x.id,textContent:x.name,selected:x.id===db.cur})));
- bs.append(el('option',{value:'__new',textContent:'＋ Новая книга…'}));
- bb.append(mk('h3','',{textContent:'Книга'}),bs,mk('div','row2','',
-  mk('button','',{textContent:'✎ Переименовать',style:'flex:1',onclick:()=>{const n=prompt('Название книги:',b.name);if(n&&n.trim()){b.name=n.trim();save();render()}}}),
-  mk('button','',{textContent:'🗑 Удалить',onclick:()=>{if(db.books.length<2){showToast('Нельзя удалить единственную книгу');return}if(confirm('Удалить книгу «'+b.name+'» со всеми карточками?')){db.books=db.books.filter(x=>x.id!==b.id);db.cur=db.books[0].id;save();render()}}})));
  c.append(fsBox(b));
- c.append(aiBox());c.append(progBox(b));c.append(setupBox(b));
+ c.append(progBox(b));c.append(setupBox(b));
  const g=mk('div','box');const gr=mk('div','grid');
  TYPES.forEach(t=>gr.append(mk('button','stat',{onclick:()=>{ui.tab=t.k;render()}},mk('b','',{textContent:b.ents.filter(e=>e.type===t.k).length}),t.ic+' '+t.n)));
  g.append(mk('h3','',{textContent:'Ваш мир'}),gr);c.append(g);
@@ -4343,7 +4264,7 @@ function overview(c){
   tips.slice(0,7).forEach(t=>tb.append(mk('button','tip',{textContent:t.text,onclick:t.go})));c.append(tb)}
  const wp=wprog();const wbx=mk('div','box');
  wbx.append(mk('h3','',{textContent:'🌍 О книге и мире в целом'}),mk('div','bar','',el('i',{style:'width:'+wp.p+'%'})),mk('div','mut',{textContent:'Раскрыто '+wp.a+' из '+wp.n,style:'margin:6px 0 4px'}));
- WQ.forEach(s=>{wbx.append(mk('div','sec',{textContent:s.title}));s.qs.forEach(q=>{const w=mk('div','q');w.append(mk('label','',{textContent:q.t}),ta(b.w[q.id],'',v=>{b.w[q.id]=v;save()}));wbx.append(w)})});
+ WQ.forEach(s=>{wbx.append(mk('div','sec',{textContent:s.title}));s.qs.forEach(q=>{const w=mk('div','q');const t1=ta(b.w[q.id],'',v=>{b.w[q.id]=v;save()});w.append(mk('label','',{textContent:q.t}),t1);const orow=optRow('world',q.id,t1);if(orow)w.append(orow);wbx.append(w)})});
  c.append(wbx);
 }
 function reverseAny(e){return Object.keys(reverse(e)).length>0}
@@ -4423,33 +4344,6 @@ let schT=0;function sched(){clearTimeout(schT);schT=setTimeout(()=>{if(!db)retur
 window.wrAfterPersist=()=>{if(db&&db.books.some(b=>b.fs))sched()};
 window.wrFS=FSS;
 async function initFS(){if(!db)load();for(const b of db.books){if(b.fs){const h=await getH(b);FSS.st[b.id]=h?((await perm(h,false))?'ok':'need'):'none'}}if(db.books.some(b=>FSS.st[b.id]==='need'))statusMsg('📁 Разрешите запись в папку книги: 📖 → Обзор')}
-async function wizardCreate(name){
- const nm=(name||'').trim();if(!nm){showToast('Введите название книги');return}
- let parent;
- try{parent=await showDirectoryPicker({mode:'readwrite',id:'wrbooks'})}catch(e){return}
- try{
-  const sn=safeName(nm);const dir=await parent.getDirectoryHandle(sn,{create:true});
-  const b=newBook(nm);b.fs={dir:sn,lore:sn+' — лор.md',chap:sn+' — главы.md',tag:nm};
-  FSS.h[b.id]=dir;await idbPut(b.id,dir);
-  db.books.push(b);db.cur=b.id;save();ui={tab:'home',eid:null,focus:null};
-  await syncBook(b,true);render();showToast('Книга создана, папка «'+sn+'» подключена');
- }catch(e){showToast('Не удалось создать папку')}
-}
-function wizard(){
- const m=mk('div','',{style:'position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;padding:12px'});
- const bx=mk('div','box',{style:'width:100%;max-width:520px;margin:0'});const cl=()=>m.remove();
- const inp=mk('input','',{type:'text',placeholder:'Название книги'});
- bx.append(mk('h3','',{textContent:'Новая книга'}),inp);
- if(FSOK){
-  bx.append(mk('div','mut',{textContent:'Выберите место (в окне выбора можно создать новую папку). Внутри появится папка книги с двумя файлами: лор и главы. Они обновляются сами.',style:'margin:10px 0'}),
-   mk('button','tip',{textContent:'📁 Выбрать место и создать',onclick:()=>{const v=inp.value;cl();wizardCreate(v)}}));
- }else{
-  bx.append(mk('div','',{textContent:'Этот браузер не умеет записывать в выбранную вами папку. Книга будет храниться в памяти приложения, а два файла (лор и главы) можно сохранять кнопкой ⬇︎ → «Сохранить два файла». Для автозаписи в папку откройте приложение в Chrome или Edge на компьютере.',style:'margin:10px 0'}));
- }
- bx.append(mk('button','tip',{textContent:FSOK?'Создать без папки':'Создать книгу',onclick:()=>{const n=inp.value.trim();if(!n){showToast('Введите название книги');return}cl();const nb=newBook(n);db.books.push(nb);db.cur=nb.id;save();ui={tab:'home',eid:null,focus:null};render()}}),
-  mk('button','tip',{textContent:'Отмена',onclick:()=>{cl();render()}}));
- m.append(bx);document.body.append(m);setTimeout(()=>inp.focus(),50);
-}
 async function connectExisting(){
  let dir;try{dir=await showDirectoryPicker({mode:'readwrite',id:'wrbooks'})}catch(e){return}
  let lore=null,chap=null;
@@ -4559,7 +4453,7 @@ $('worldBtn').onclick=open;
 
 /* ====== Подписи на панелях ====== */
 (function(){
- const L={homeBtn:'Главная',worldBtn:'Слёзы луны',docsBtn:'Файлы',accBtn:'Облако',open:'Открыть',save:'Сохранить',tgBtn:'Telegram',new:'Новый',typeBtn:'Шрифт',layBtn:'Страница',themeBtn:'Тема',extraBtn:'Ещё',colBtn:'Цвет',findBtn:'Поиск',outBtn:'Главы',zenBtn:'Фокус',verBtn:'Версии',pen:'Рисовать',undo:'Назад',redo:'Вперёд',zoomBtn:'Масштаб',done:'Готово',eyeBtn:'Пипетка',imgBtn:'Картинка',palmBtn:'Ладонь'};
+ const L={homeBtn:'Главная',worldBtn:'Слёзы луны',docsBtn:'Файлы',open:'Открыть',save:'Сохранить',tgBtn:'Telegram',new:'Новый',typeBtn:'Шрифт',layBtn:'Страница',themeBtn:'Тема',extraBtn:'Ещё',colBtn:'Цвет',findBtn:'Поиск',outBtn:'Главы',zenBtn:'Фокус',verBtn:'Версии',pen:'Рисовать',undo:'Назад',redo:'Вперёд',zoomBtn:'Масштаб',done:'Готово',eyeBtn:'Пипетка',imgBtn:'Картинка',palmBtn:'Ладонь'};
  Object.keys(L).forEach(k=>{const b=$(k);if(b)b.dataset.l=L[k]});
  document.querySelectorAll('#toolList .t').forEach(b=>b.dataset.l=TNAME[b.dataset.t]||'');
  applyTool();

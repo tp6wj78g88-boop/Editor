@@ -423,6 +423,68 @@ html body:not(.neon) .hbtn-create{box-shadow:0 1px 0 rgba(255,255,255,.35) inset
 html body:not(.neon) .hbtn-create:active{box-shadow:0 3px 8px rgba(30,50,65,.4) inset}
 html body:not(.neon) #toast{background:linear-gradient(180deg,#4b4d47,#383a35)}
 html body:not(.neon) .bar i,html body:not(.neon) #world .bar i{background:linear-gradient(90deg,#7592a4,#8fae98)}
+
+/* ===== Без мелких подсказок ===== */
+#world .mut,#world .item span.s,#world .item .pc .mut,.hwrap>.muted,.hwrap .muted,.create-card p,#status{display:none!important}
+#world .box:has(>.mut:only-child){display:none}
+
+/* ===== Яркая понятная панель ===== */
+html body:not(.neon) #homeBtn{--c:#5b8def}
+html body:not(.neon) #worldBtn{--c:#8b5cf6}
+html body:not(.neon) #docsBtn{--c:#3b82f6}
+html body:not(.neon) #accBtn{--c:#38bdf8}
+html body:not(.neon) #open{--c:#f59e0b}
+html body:not(.neon) #save{--c:#22c55e}
+html body:not(.neon) #tgBtn{--c:#0ea5e9}
+html body:not(.neon) #new{--c:#10b981}
+html body:not(.neon) #typeBtn{--c:#6366f1}
+html body:not(.neon) #layBtn{--c:#14b8a6}
+html body:not(.neon) #themeBtn{--c:#a78bfa}
+html body:not(.neon) #extraBtn{--c:#64748b}
+html body:not(.neon) #colBtn{--c:#ec4899}
+html body:not(.neon) #findBtn{--c:#f97316}
+html body:not(.neon) #outBtn{--c:#84cc16}
+html body:not(.neon) #zenBtn{--c:#06b6d4}
+html body:not(.neon) #verBtn{--c:#eab308}
+html body:not(.neon) #pen{--c:#ef4444}
+html body:not(.neon) #undo{--c:#64748b}
+html body:not(.neon) #redo{--c:#64748b}
+html body:not(.neon) #zoomBtn{--c:#0ea5e9}
+html body:not(.neon) #done{--c:#22c55e}
+html body:not(.neon) #eyeBtn{--c:#14b8a6}
+html body:not(.neon) #imgBtn{--c:#6366f1}
+html body:not(.neon) #palmBtn{--c:#64748b}
+html body:not(.neon) #toolList .t[data-t=pen],html body:not(.neon) #toolBtn[data-t=pen]{--c:#2f6fed}
+html body:not(.neon) #toolList .t[data-t=pencil],html body:not(.neon) #toolBtn[data-t=pencil]{--c:#e6a23c}
+html body:not(.neon) #toolList .t[data-t=marker],html body:not(.neon) #toolBtn[data-t=marker]{--c:#e8548f}
+html body:not(.neon) #toolList .t[data-t=hl],html body:not(.neon) #toolBtn[data-t=hl]{--c:#f2c600}
+html body:not(.neon) #toolList .t[data-t=eraser],html body:not(.neon) #toolBtn[data-t=eraser]{--c:#ef6a5b}
+html body:not(.neon) #toolList .t[data-t=ink],html body:not(.neon) #toolBtn[data-t=ink]{--c:#8b5cf6}
+html body:not(.neon) #toolList .t[data-t=text],html body:not(.neon) #toolBtn[data-t=text]{--c:#17a2b8}
+html body:not(.neon) #toolList .t[data-t=arrow],html body:not(.neon) #toolBtn[data-t=arrow]{--c:#f08a24}
+html body:not(.neon) #toolList .t[data-t=rect],html body:not(.neon) #toolBtn[data-t=rect]{--c:#3aa76d}
+html body:not(.neon) #toolList .t[data-t=circle],html body:not(.neon) #toolBtn[data-t=circle]{--c:#2ea8e6}
+html body:not(.neon) #bar1{overflow-x:auto;overflow-y:hidden;gap:6px;padding:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,var(--b1),var(--b2))}
+html body:not(.neon) #bar1::-webkit-scrollbar{display:none}
+html body:not(.neon) #bar1 button{flex:0 0 auto;min-width:60px;height:58px;min-height:58px;padding:2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:22px;line-height:1}
+html body:not(.neon) #bar1 button,html body:not(.neon) #bar2 button,html body:not(.neon) #toolList button{background:linear-gradient(180deg,color-mix(in srgb,var(--c,#64748b) 24%,var(--b1)),color-mix(in srgb,var(--c,#64748b) 12%,var(--b2)));box-shadow:0 -3px 0 var(--c,#64748b) inset,0 2px 3px var(--sd),0 8px 14px -8px var(--sd)}
+html body:not(.neon) #bar1 button::after,html body:not(.neon) #bar2 button::after,html body:not(.neon) #toolList button::after{content:attr(data-l);font-size:11px;font-weight:700;line-height:1;color:var(--ink);letter-spacing:0;text-shadow:none;white-space:nowrap;position:static;opacity:1}
+html body:not(.neon) #bar1 button.on,html body:not(.neon) #bar1 button:active,html body:not(.neon) #bar2 button.on,html body:not(.neon) #toolList button.on{background:var(--c,#2f6fed);box-shadow:0 0 0 3px var(--ink) inset;color:#fff}
+html body:not(.neon) #bar1 button.on::after,html body:not(.neon) #bar2 button.on::after,html body:not(.neon) #toolList button.on::after,html body:not(.neon) #bar1 button:active::after{color:#fff}
+html body:not(.neon) #bar2{width:82px;padding:8px 6px;gap:8px;max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden}
+html body:not(.neon) #bar2.open{width:176px}
+html body:not(.neon) #bar2 button{height:58px;min-height:58px;flex:none;flex-direction:column;gap:3px;font-size:22px;line-height:1}
+html body:not(.neon) #toolBtn{border-left:0}
+html body:not(.neon) #toolBtn::before{display:none}
+html body:not(.neon) #toolBtn::after{content:attr(data-l);position:static;font-size:11px;color:var(--ink)}
+html body:not(.neon) #bar2.open #toolBtn::after{content:attr(data-l)}
+html body:not(.neon) #bar2.open #toolList{grid-template-columns:1fr 1fr;gap:6px}
+html body:not(.neon) #toolList button{height:58px;min-height:58px;font-size:22px;flex-direction:column;gap:3px;border-left:0}
+html body:not(.neon) #toolList button.t::before{display:none}
+html body:not(.neon) #toolList button.t.on{outline:0}
+html body:not(.neon) #done{--c:#22c55e;background:linear-gradient(180deg,#4ade80,#16a34a);box-shadow:0 -3px 0 rgba(0,0,0,.18) inset,0 4px 10px rgba(22,163,74,.4);color:#fff}
+html body:not(.neon) #done::after{color:#fff!important}
+html body:not(.neon) #zoomBtn{font-size:15px;font-weight:700}
 </style>
 </head>
 <body>
@@ -461,6 +523,7 @@ html body:not(.neon) .bar i,html body:not(.neon) #world .bar i{background:linear
 <div id="bar2">
   <button id="undo" disabled>↶</button>
   <button id="redo" disabled>↷</button>
+  <button id="zoomBtn" title="Масштаб: сведите или разведите два пальца">100%</button>
   <button id="toolBtn">🖊</button>
   <div id="toolList">
     <button class="t" data-t="pen">🖊</button>
@@ -907,7 +970,7 @@ document.addEventListener('keydown',e=>{
   if(!drawingOn||!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z')return;
   e.preventDefault();e.shiftKey?redo():undo();
 });
-function pos(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/(r.width||1),(e.clientY-r.top)*cv.height/(r.height||1)]}
 function distSeg(p,a,b){
   const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;
   let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));
@@ -1224,11 +1287,12 @@ $('liveStats').onclick=()=>{
 /* Мультитач-жесты (2 пальца = Undo, 3 пальца = Redo) */
 let touchCount=0,touchStartT=0;
 window.addEventListener('touchstart',e=>{
+  if(e.touches.length===1)window._pinched=false;
   touchCount=e.touches.length;touchStartT=Date.now();
 },{passive:true});
 window.addEventListener('touchend',e=>{
   const dt=Date.now()-touchStartT;
-  if(dt<320&&drawingOn){
+  if(dt<320&&drawingOn&&!window._pinched){
     if(touchCount===2){undo();showToast('↶ Отмена (2 пальца)')}
     else if(touchCount===3){redo();showToast('↷ Повтор (3 пальца)')}
   }
@@ -1350,6 +1414,7 @@ if('serviceWorker' in navigator&&window.location&&window.location.protocol==='ht
 }
 
 
+const TNAME={pen:'Перо',pencil:'Карандаш',marker:'Маркер',hl:'Выделитель',eraser:'Ластик',ink:'Рукопись',text:'Текст',arrow:'Стрелка',rect:'Рамка',circle:'Круг'};
 function applyTool(){
   document.querySelectorAll('.t').forEach(b=>{
     const t=b.dataset.t,on=t===tool;
@@ -1359,6 +1424,7 @@ function applyTool(){
   });
   const tb=$('toolBtn');
   tb.textContent=TICON[tool]||'🖊';
+  tb.dataset.l=(TNAME[tool]||'Инструмент');tb.dataset.t=tool;
   tb.style.borderLeftColor=(tool==='eraser'||tool==='ink')?'#007aff':TOOLS[tool].color;
   tb.style.setProperty('--tc',(tool==='eraser'||tool==='ink')?'#007aff':TOOLS[tool].color);
   updUndo();
@@ -3154,7 +3220,7 @@ let ui={tab:'home',eid:null,focus:null};
 let root,body,head1,tabs;
 function auto(t){t.style.height='auto';t.style.height=Math.max(64,t.scrollHeight+2)+'px'}
 function mk(tag,cls,props,...k){const n=el(tag,props,...k);if(cls)n.className=cls;return n}
-function ta(val,ph,on){const t=mk('textarea','',{value:val||'',placeholder:ph||'Ваш ответ…',oninput:e=>{on(e.target.value);auto(e.target)}});setTimeout(()=>auto(t),0);return t}
+function ta(val,ph,on){const t=mk('textarea','',{value:val||'',placeholder:ph||'',oninput:e=>{on(e.target.value);auto(e.target)}});setTimeout(()=>auto(t),0);return t}
 
 function build(){
  root=$('world');root.replaceChildren();
@@ -3217,7 +3283,7 @@ function editor(c,e){
  c.append(box);
  function upd(){const pp=prog(e);bar.firstChild.style.width=pp.p+'%';pt.textContent='Раскрыто '+pp.a+' из '+pp.n+' вопросов'}
  c.append(linksBox(e));
- const nb=mk('div','box');nb.append(mk('h3','',{textContent:'📝 Свободные заметки'}),ta(e.notes,'Всё, что не вошло в вопросы…',v=>{e.notes=v;save()}));
+ const nb=mk('div','box');nb.append(mk('h3','',{textContent:'📝 Свободные заметки'}),ta(e.notes,'',v=>{e.notes=v;save()}));
  c.append(nb);
  if(ui.focus){const t=c.querySelector('[data-q="'+ui.focus+'"] textarea');ui.focus=null;if(t)setTimeout(()=>{t.scrollIntoView({block:'center',behavior:'smooth'});t.focus()},60)}
 }
@@ -3355,7 +3421,7 @@ function wizard(){
   bx.append(mk('div','mut',{textContent:'Выберите место (в окне выбора можно создать новую папку). Внутри появится папка книги с двумя файлами: лор и главы. Они обновляются сами.',style:'margin:10px 0'}),
    mk('button','tip',{textContent:'📁 Выбрать место и создать',onclick:()=>{const v=inp.value;cl();wizardCreate(v)}}));
  }else{
-  bx.append(mk('div','mut',{textContent:'Этот браузер не умеет записывать в выбранную вами папку. Книга будет храниться в памяти приложения, а два файла (лор и главы) можно сохранять кнопкой ⬇︎ → «Сохранить два файла». Для автозаписи в папку откройте приложение в Chrome или Edge на компьютере.',style:'margin:10px 0'}));
+  bx.append(mk('div','',{textContent:'Этот браузер не умеет записывать в выбранную вами папку. Книга будет храниться в памяти приложения, а два файла (лор и главы) можно сохранять кнопкой ⬇︎ → «Сохранить два файла». Для автозаписи в папку откройте приложение в Chrome или Edge на компьютере.',style:'margin:10px 0'}));
  }
  bx.append(mk('button','tip',{textContent:FSOK?'Создать без папки':'Создать книгу',onclick:()=>{const n=inp.value.trim();if(!n){showToast('Введите название книги');return}cl();const nb=newBook(n);db.books.push(nb);db.cur=nb.id;save();ui={tab:'home',eid:null,focus:null};render()}}),
   mk('button','tip',{textContent:'Отмена',onclick:()=>{cl();render()}}));
@@ -3420,6 +3486,53 @@ function close(){$('world').classList.remove('show');try{localStorage.setItem(KE
 window.openWorld=open;
 setTimeout(()=>{try{load();initFS()}catch(e){}},1500);
 $('worldBtn').onclick=open;
+})();
+
+/* ====== Масштаб двумя пальцами при рисовании ====== */
+(function(){
+ let z=1,g=null;const pts=new Map(),zb=$('zoomBtn');
+ function setZ(v){z=Math.max(.5,Math.min(4,v));page.style.transformOrigin='0 0';page.style.transform=Math.abs(z-1)<.02?'':'scale('+z+')';if(Math.abs(z-1)<.02)z=1;zb.textContent=Math.round(z*100)+'%';zb.classList.toggle('on',z!==1)}
+ function reset(){setZ(1);wrap.scrollLeft=0}
+ window.wrResetZoom=reset;
+ zb.onclick=reset;
+ function abortStroke(){
+  if(!cur)return;
+  let i=strokes.indexOf(cur);if(i>=0)strokes.splice(i,1);
+  i=inkS.indexOf(cur);if(i>=0)inkS.splice(i,1);
+  cur=null;drawing=false;baseDirty=true;redraw();updUndo();
+ }
+ function geom(){const a=[...pts.values()];return{d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,cx:(a[0][0]+a[1][0])/2,cy:(a[0][1]+a[1][1])/2}}
+ cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||!drawingOn)return;
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){
+   abortStroke();
+   const q=geom(),r=page.getBoundingClientRect();
+   g={d:q.d,z0:z,cx:q.cx,cy:q.cy,cp:[(q.cx-r.left)/z,(q.cy-r.top)/z]};
+  }
+ });
+ cv.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size<2||!g)return;
+  e.preventDefault();
+  const q=geom();
+  if(Math.abs(q.d-g.d)>8||Math.hypot(q.cx-g.cx,q.cy-g.cy)>8)window._pinched=true;
+  setZ(g.z0*q.d/g.d);
+  const r=page.getBoundingClientRect();
+  wrap.scrollLeft+=r.left+g.cp[0]*z-q.cx;
+  wrap.scrollTop+=r.top+g.cp[1]*z-q.cy;
+ });
+ ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{pts.delete(e.pointerId);if(pts.size<2)g=null}));
+ new MutationObserver(()=>{if(!document.body.classList.contains('drawing')&&z!==1)reset()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+})();
+
+/* ====== Подписи на панелях ====== */
+(function(){
+ const L={homeBtn:'Главная',worldBtn:'Мир книги',docsBtn:'Файлы',accBtn:'Облако',open:'Открыть',save:'Сохранить',tgBtn:'Telegram',new:'Новый',typeBtn:'Шрифт',layBtn:'Страница',themeBtn:'Тема',extraBtn:'Ещё',colBtn:'Цвет',findBtn:'Поиск',outBtn:'Главы',zenBtn:'Фокус',verBtn:'Версии',pen:'Рисовать',undo:'Назад',redo:'Вперёд',zoomBtn:'Масштаб',done:'Готово',eyeBtn:'Пипетка',imgBtn:'Картинка',palmBtn:'Ладонь'};
+ Object.keys(L).forEach(k=>{const b=$(k);if(b)b.dataset.l=L[k]});
+ document.querySelectorAll('#toolList .t').forEach(b=>b.dataset.l=TNAME[b.dataset.t]||'');
+ applyTool();
 })();
 </script>
 </body>

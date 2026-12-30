@@ -405,6 +405,7 @@ body.neon #world{--sf:#0f131f;--sf2:#151b2b;--ink:#cfeaff;--mut:#6fa0c8;--ac:#00
 #world .item span.s{display:block;font-size:13px;color:var(--mut,#6e6e73);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #world .item .pc{flex:none;width:58px}
 #world .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+#world .chip.on{background:linear-gradient(180deg,var(--g1,#7592a4),var(--g2,#587386));color:#fff}
 #world .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;min-height:34px;font-size:14px}
 #world .row2{display:flex;gap:8px;align-items:center;margin:8px 0}
 #world .row2>*{min-width:0}
@@ -3316,8 +3317,8 @@ function render(){
   mk('h1','',{textContent:'📖 '+b.name}),
   mk('button','',{textContent:'⬇︎',title:'Экспорт книги',onclick:exportMenu}));
  tabs.replaceChildren();
- const tl=[{k:'home',n:'🌍 Обзор'}].concat(TYPES.map(t=>({k:t.k,n:t.ic+' '+t.n})));
- tl.forEach(t=>tabs.append(mk('button',(ui.tab===t.k&&!ui.eid)?'on':'',{textContent:t.n,onclick:()=>{ui.tab=t.k;ui.eid=null;render()}})));
+ const tl=[{k:'home',n:'🌍 Обзор'},{k:'all',n:'🔎 Все карточки'}].concat(TYPES.map(t=>({k:t.k,n:t.ic+' '+t.n})));
+ tl.forEach(t=>tabs.append(mk('button',(ui.tab===t.k&&!ui.eid)?'on':'',{textContent:t.n,onclick:()=>{ui.tab=t.k;ui.eid=null;ui.hist=[];render()}})));
  body.replaceChildren();
  const c=mk('div','wc');body.append(c);
  if(ui.eid&&ent(ui.eid)){if(ui.mode==='edit')editor(c,ent(ui.eid));else cardView(c,ent(ui.eid))}
@@ -3421,16 +3422,63 @@ function addEntity(type){
  const e={id:uid(),type,name:n.trim(),sum:'',f:{},links:[],rel:{},notes:'',t:Date.now()};
  book().ents.push(e);save();ui.tab=type;ui.hist=[];ui.eid=e.id;ui.mode='edit';render();
 }
+function relLabels(){const m={};Object.keys(RF).forEach(tk=>RF[tk].forEach(f=>{m[f[1]]=(m[f[1]]||[]);if(!m[f[1]].some(x=>x.tk===tk&&x.k===f[0]))m[f[1]].push({tk,k:f[0]})}));return m}
+function connected(a,b){
+ const has=(x,y)=>Object.keys(x.rel||{}).some(k=>(x.rel[k]||[]).includes(y.id))||(x.links||[]).some(l=>l.to===y.id);
+ return has(a,b)||has(b,a);
+}
+function hasAnyLink(e){return Object.keys(e.rel||{}).some(k=>relIds(e,k).length)||(e.links||[]).some(l=>ent(l.to))||reverseAny(e)}
 function list(c,type){
- const T=TM[type];const arr=book().ents.filter(e=>e.type===type).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
- c.append(mk('button','hbtn-create',{textContent:'＋ '+T.add,style:'width:100%;margin:0 0 14px',onclick:()=>addEntity(type)}));
- if(!arr.length)c.append(mk('div','box mut',{textContent:'Здесь пока пусто. Создайте карточку — к каждой прилагается набор вопросов, которые помогут сделать «'+T.one+'» живым.'}));
- arr.forEach(e=>{const p=prog(e);
-  c.append(mk('button','item',{onclick:()=>{go(e.id)}},
-   mk('span','ic',{textContent:T.ic}),
-   mk('span','tx','',mk('b','',{textContent:e.name}),mk('span','s',{textContent:e.sum||('Заполнено '+p.a+' из '+p.n)})),
-   mk('span','pc','',mk('div','bar','',el('i',{style:'width:'+p.p+'%'})),mk('div','mut',{textContent:p.p+'%',style:'text-align:center;font-size:12px'}))));
- });
+ const fixed=type!=='all';const T=fixed?TM[type]:null;const b=book();
+ if(!ui.flt||ui.fltTab!==type){ui.flt={q:'',types:[],to:'',field:'',none:false,low:false};ui.fltTab=type}
+ const F=ui.flt;
+ if(fixed)c.append(mk('button','hbtn-create',{textContent:'＋ '+T.add,style:'width:100%;margin:0 0 14px',onclick:()=>addEntity(type)}));
+ const fb=mk('div','box');const res=mk('div');
+ const q=mk('input','',{type:'text',placeholder:'🔍 Поиск по названию и тексту',value:F.q,oninput:e=>{F.q=e.target.value;apply()}});
+ fb.append(q);
+ if(!fixed){
+  const ch=mk('div','chips');
+  TYPES.forEach(tp=>{const on=F.types.includes(tp.k);ch.append(mk('button','chip'+(on?' on':''),{textContent:tp.ic+' '+tp.n,onclick:()=>{F.types=on?F.types.filter(x=>x!==tp.k):F.types.concat(tp.k);render();ui.keep=true}}))});
+  fb.append(ch);
+ }
+ const pool=b.ents.filter(e=>fixed?e.type===type:true);
+ const to=mk('select','',{onchange:e=>{F.to=e.target.value;apply()}});
+ to.append(el('option',{value:'',textContent:'Связана с любой карточкой'}));
+ TYPES.forEach(tp=>{const og=el('optgroup',{label:tp.n});b.ents.filter(x=>x.type===tp.k).sort((x,y)=>x.name.localeCompare(y.name,'ru')).forEach(x=>og.append(el('option',{value:x.id,textContent:x.name,selected:F.to===x.id})));if(og.children.length)to.append(og)});
+ to.value=F.to;
+ const labs=relLabels();
+ const fld=mk('select','',{onchange:e=>{F.field=e.target.value;apply()}});
+ fld.append(el('option',{value:'',textContent:'Любой тип связи'}));
+ Object.keys(labs).forEach(l=>fld.append(el('option',{value:l,textContent:l,selected:F.field===l})));
+ fld.value=F.field;
+ const tg=(txt,key)=>mk('button','chip'+(F[key]?' on':''),{textContent:txt,onclick:()=>{F[key]=!F[key];render();ui.keep=true}});
+ fb.append(mk('div','row2','',to),mk('div','row2','',fld),mk('div','chips','',tg('Без связей','none'),tg('Заполнено менее 50%','low'),mk('button','chip',{textContent:'Сбросить',onclick:()=>{ui.flt=null;render();ui.keep=true}})));
+ c.append(fb,res);
+ function apply(){
+  let arr=pool.slice();
+  if(!fixed&&F.types.length)arr=arr.filter(e=>F.types.includes(e.type));
+  const qq=F.q.trim().toLowerCase();
+  if(qq)arr=arr.filter(e=>(e.name+' '+(e.sum||'')+' '+(e.notes||'')+' '+Object.values(e.f||{}).join(' ')).toLowerCase().includes(qq));
+  const tgt=F.to?ent(F.to):null;
+  if(F.field){
+   const defs=labs[F.field]||[];
+   arr=arr.filter(e=>defs.some(d=>d.tk===e.type&&(tgt?relIds(e,d.k).includes(tgt.id):relIds(e,d.k).length)));
+  }else if(tgt)arr=arr.filter(e=>e.id!==tgt.id&&connected(e,tgt));
+  if(F.none)arr=arr.filter(e=>!hasAnyLink(e));
+  if(F.low)arr=arr.filter(e=>prog(e).p<50);
+  const order=TYPES.map(x=>x.k);
+  arr.sort((x,y)=>(fixed?0:order.indexOf(x.type)-order.indexOf(y.type))||x.name.localeCompare(y.name,'ru'));
+  res.replaceChildren();
+  res.append(mk('div','',{textContent:'Найдено карточек: '+arr.length,style:'font-weight:600;margin:4px 4px 10px'}));
+  if(!arr.length&&!pool.length)res.append(mk('div','box',{textContent:fixed?'Здесь пока пусто. Создайте первую карточку кнопкой выше.':'Карточек пока нет.'}));
+  arr.forEach(e=>{const p=prog(e);const Te=TM[e.type];
+   res.append(mk('button','item',{onclick:()=>{ui.hist=[];go(e.id)}},
+    mk('span','ic',{textContent:Te.ic}),
+    mk('span','tx','',mk('b','',{textContent:e.name}),mk('span','s',{textContent:e.sum||''})),
+    mk('span','pc','',mk('div','bar','',el('i',{style:'width:'+p.p+'%'})))));
+  });
+ }
+ apply();
 }
 function linkName(id){const e=ent(id);return e?TM[e.type].ic+' '+e.name:'(удалено)'}
 function editor(c,e){

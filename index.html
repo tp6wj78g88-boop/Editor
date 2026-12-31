@@ -602,6 +602,7 @@ html.dark #world .wed{background:#1d1e21;color:#dcdcd6}
 #world .qh .aib{flex:none;min-width:36px;min-height:32px;padding:2px 8px;opacity:.7;font-size:15px}
 #world .wed.par>*{opacity:.3}#world .wed.par>.cur{opacity:1}
 #world .wc .cexit{display:none}#world .wc.clean .cexit{display:block;position:fixed;top:10px;right:10px;z-index:60}#world .wc.clean>.box,#world .wc.clean>.chips,#world .wc.clean>.wcount,#world .wc.clean>.bar{display:none}
+#world textarea.ta1,.ta1{resize:none;overflow:hidden;min-height:40px;line-height:1.35;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -3512,13 +3513,21 @@ function newBook(n){return {id:uid(),name:n,w:{},ents:[],events:[],now:12900,mn:
 let st=0;function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){showToast('Не удалось сохранить: нет места')}sched()},300)}
 const book=()=>db.books.find(b=>b.id===db.cur);
 const ent=id=>book().ents.find(e=>e.id===id);
-function prog(e){const secs=Q[e.type];const hq=e.hq||[];let n=0,a=0;secs.forEach(s=>s.qs.forEach(q=>{if(hq.includes(q.id))return;n++;if((e.f[q.id]||'').trim())a++}));return {a,n,p:n?Math.round(a/n*100):100}}
+function prog(e){const secs=Q[e.type];const hq=e.hq||[];let n=0,a=0;secs.forEach(s=>s.qs.forEach(q=>{if(hq.includes(q.id))return;n++;if((e.f[q.id]||'').trim())a++}));if(e.status==='done')return {a:n,n,p:100};return {a,n,p:n?Math.round(a/n*100):100}}
 function wprog(){const b=book();let a=0;WQ.forEach(s=>s.qs.forEach(q=>{if((b.w[q.id]||'').trim())a++}));return {a,n:cnt(WQ),p:Math.round(a/cnt(WQ)*100)}}
 
 let ui={tab:'write',eid:null,focus:null};
 let root,body,head1,tabs;
 function auto(t){t.style.height='auto';t.style.height=Math.max(64,t.scrollHeight+2)+'px'}
-function mk(tag,cls,props,...k){const n=el(tag,props,...k);if(cls)n.className=cls;return n}
+function fitTa(n){n.style.height='auto';n.style.height=Math.max(40,n.scrollHeight+2)+'px'}
+function mk(tag,cls,props,...k){
+ if(tag==='input'&&props&&props.type==='text'&&!props.nowrap){
+  const p2=Object.assign({},props);delete p2.type;delete p2.nowrap;const n=el('textarea',p2,...k);n.rows=1;n.className=(cls?cls+' ':'')+'ta1';
+  n.addEventListener('keydown',ev=>{if(ev.key==='Enter')ev.preventDefault()});
+  n.addEventListener('input',()=>{if(/\n/.test(n.value))n.value=n.value.replace(/\n+/g,' ');fitTa(n)});
+  setTimeout(()=>fitTa(n),0);setTimeout(()=>fitTa(n),250);return n;
+ }
+ const n=el(tag,props,...k);if(cls)n.className=cls;return n}
 function ta(val,ph,on){const t=mk('textarea','',{value:val||'',placeholder:ph||'',oninput:e=>{on(e.target.value);auto(e.target)}});setTimeout(()=>auto(t),0);return t}
 
 function build(){
@@ -3537,7 +3546,7 @@ function render(){
  const ORD=['char','clan','city','state','loc','mage','god','keeper','paladin','artifact'];
  const tys=TYPES.slice().sort((a,b2)=>{const x=ORD.indexOf(a.k),y=ORD.indexOf(b2.k);return (x<0?99:x)-(y<0?99:y)});
  const tl=[{k:'home',n:'🌍 Обзор'},{k:'write',n:'✍️ Писать',g:1}].concat(tys.map((t,ix)=>({k:t.k,n:t.ic+' '+t.n,g:ix===0})),[{k:'time',n:'📅 Хронология',g:1},{k:'maps',n:'🕸 Схемы'},{k:'names',n:'🎲 Имена'},{k:'search',n:'🔍 Поиск',g:1}]);
- tl.forEach(t=>tabs.append(mk('button',((ui.tab===t.k&&!ui.eid)?'on':'')+(t.g?' gs':''),{textContent:t.n,onclick:()=>{flushWrite();if(t.k==='write'&&ui.tab==='write')ui.wlist=false;ui.tab=t.k;ui.eid=null;ui.hist=[];render()}})));
+ tl.forEach(t=>tabs.append(mk('button',((ui.tab===t.k&&!ui.eid)?'on':'')+(t.g?' gs':''),{textContent:t.n,onclick:()=>{flushWrite();ui.swapMode=false;ui.swapSel=null;if(t.k==='write')ui.wlist=true;ui.tab=t.k;ui.eid=null;ui.hist=[];render()}})));
  tabs.append(mk('button','',{textContent:'＋',title:'Добавить свой раздел карточек',style:'min-width:48px;font-size:20px',onclick:()=>ctypeForm(book())}));
  const _sp=body.scrollTop;body.replaceChildren();
  const c=mk('div','wc');body.append(c);
@@ -3554,7 +3563,7 @@ function render(){
 }
 
 const RF={
- char:[['clan','Клан',['clan'],'Члены'],['home','Живёт в',['city','loc'],'Жители'],['state','Государство',['state'],'Подданные'],['gods','Почитает',['god'],'Почитатели'],['items','Владеет',['artifact'],'Владелец'],['magic','Владеет магией',['mage'],'Владеют этой магией'],['parents','Родители',['char'],'Дети'],['family','Семья',['char'],'Семья'],['friends','Друзья и союзники',['char'],'Друзья и союзники'],['foes','Враги и соперники',['char'],'Враги и соперники'],['love','Любит',['char'],'Его (её) любят']],
+ char:[['clan','Клан',['clan'],'Члены'],['home','Живёт в',['city','loc'],'Жители'],['state','Государство',['state'],'Подданные'],['gods','Почитает',['god'],'Почитатели'],['items','Владеет',['artifact'],'Владелец'],['magic','Владеет магией',['mage'],'Владеют этой магией'],['parents','Родители',['char'],'Дети'],['family','Семья',['char'],'Семья'],['friends','Друзья и союзники',['char'],'Друзья и союзники'],['foes','Враги и соперники',['char','mage','god','paladin'],'Враги и соперники'],['love','Любит',['char'],'Его (её) любят']],
  mage:[['source','Источник силы',['god','loc','artifact'],'Даёт силу магии'],['opp','Противоположная магия',['mage'],'Противоположная магия'],['items','Артефакты',['artifact'],'Усиливает магия']],
  god:[['realm','Обитель',['loc'],'Боги здесь'],['items','Связанные артефакты',['artifact'],'Связан с божеством']],
  clan:[['seat','Расположен в / штаб',['city','loc'],'Кланы и гильдии здесь'],['state','Государство',['state'],'Кланы и гильдии'],['head','Глава',['char'],'Возглавляет'],['gods','Покровитель / вера',['god'],'Кланы и гильдии под покровительством'],['allies','Союзники',['clan','state'],'Союзник'],['foes','Враги',['clan','state'],'Враг']],
@@ -3686,12 +3695,14 @@ function cardMenu(e){
  const t0=Date.now();const P=popup((TM[e.type]?TM[e.type].ic+' ':'')+e.name);
  const ov=P.bx.parentElement;ov.onclick=ev=>{if(Date.now()-t0<600)return;if(ev.target===ov)P.cl()};
  P.bx.append(mk('button','tip',{textContent:'📖 Открыть карточку',onclick:()=>{P.cl();ui.hist=[];go(e.id)}}),
+  mk('button','tip',{textContent:'🔀 Объединить с другой карточкой…',onclick:()=>{P.cl();mergePicker(e)}}),
+  mk('button','tip',{textContent:'↔ Поменять местами с другой карточкой',onclick:()=>{P.cl();ui.swapMode=true;ui.swapSel='e:'+e.id;ui.keep=true;render()}}),
   mk('button','tip',{textContent:'🗑 Удалить карточку',style:'color:#ef4444',onclick:()=>{if(!confirm('Удалить «'+e.name+'» навсегда? Связи с другими карточками и метки на карте тоже исчезнут.'))return;P.cl();delEntity(e);ui.keep=true;render();showToast('Карточка удалена')}}),
   mk('button','tip',{textContent:'Отмена',onclick:P.cl}));
 }
 function tile(e){
  const T=TM[e.type],col=e.col||TCOL[e.type]||'#64748b',p=prog(e),st=STAT[e.status||'draft'];
- const card=mk('button','ccard',{onclick:()=>{if(card._lp){card._lp=false;return}ui.hist=[];go(e.id)},style:'--tc:'+col});
+ const card=mk('button','ccard',{onclick:()=>{if(card._lp){card._lp=false;return}if(ui.swapMode){swapPick('e',e.id);return}ui.hist=[];go(e.id)},style:'--tc:'+col});if(ui.swapSel==='e:'+e.id)card.style.outline='3px solid #d4a94a';
  {let lpT=0,sx=0,sy=0;
   card.addEventListener('pointerdown',ev=>{card._lp=false;sx=ev.clientX;sy=ev.clientY;clearTimeout(lpT);lpT=setTimeout(()=>{card._lp=true;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}cardMenu(e)},600)});
   card.addEventListener('pointermove',ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>10)clearTimeout(lpT)});
@@ -3728,7 +3739,7 @@ function cardView(c,e){
  const hb=mk('div','box hbox');
  hb.append(mk('div','bar','',el('i',{style:'width:'+p.p+'%'})),mk('div','row2','',mk('button','',{textContent:'✏️ Редактировать',style:'flex:1',onclick:()=>{if(e.lock){showToast('Карточка заблокирована: сначала разблокируйте');return}if(RO()){showToast('Включён режим «только чтение»');return}ui.mode='edit';render()}}),mk('button','',{textContent:'🕸',title:'Граф связей',onclick:()=>{ui.gc=e.id;ui.sub='graph';ui.eid=null;ui.tab='maps';render()}})));
  hb.append(mk('div','row2','',mk('button','',{textContent:e.lock?'🔓 Разблокировать':'🔒 Заблокировать',onclick:()=>{e.lock=!e.lock;save();render()}}),mk('button','',{textContent:e.pin?'📌 Откреплить':'📌 Закрепить',onclick:()=>{e.pin=!e.pin;save();render()}}),...(hasLife(e)?[mk('button','',{textContent:'🌳 Родословная',onclick:()=>treePopup(e)}),mk('button','',{textContent:'🎂 Возраст',onclick:()=>agePopup(e)})]:[]),mk('button','',{textContent:'🖨 PDF',title:'Печать или сохранение в PDF',onclick:()=>printCard(e)})));
- hb.append(mk('div','row2','',mk('button','',{textContent:'📜 Хроника',onclick:()=>chronicle(e)}),mk('button','',{textContent:'🎨 Цвет плитки',onclick:()=>{const pal=['','#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'];e.col=pal[(pal.indexOf(e.col||'')+1)%pal.length];save();showToast(e.col?'Цвет плитки изменён':'Цвет по умолчанию');render()}})));
+ hb.append(mk('div','row2','',mk('button','',{textContent:'🔀 Объединить',title:'Объединить с другой карточкой',onclick:()=>mergePicker(e)}),mk('button','',{textContent:'📜 Хроника',onclick:()=>chronicle(e)}),mk('button','',{textContent:'🎨 Цвет плитки',onclick:()=>{const pal=['','#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'];e.col=pal[(pal.indexOf(e.col||'')+1)%pal.length];save();showToast(e.col?'Цвет плитки изменён':'Цвет по умолчанию');render()}})));
  c.append(hero,hb);
  if((e.gal||[]).length){const gb=mk('div','box');const g=mk('div','gal');e.gal.forEach(src=>{const w=mk('div','gi');w.append(mk('img','',{src,onclick:()=>showImg(src)}));g.append(w)});gb.append(g);c.append(gb)}
  const facts=(e.facts||[]).filter(f=>(f.v||'').trim());
@@ -3776,7 +3787,7 @@ function allEvents(b){
  return out.sort(evSort);
 }
 function yearsLine(e,b){
- const by=parseInt(e.birth),dy=parseInt(e.death),now=b.now||YMIN;
+ const by=parseInt(e.birth),dy=(hasLife(e)&&(e.life||'alive')==='alive')?NaN:parseInt(e.death),now=b.now||YMIN;
  if(isNaN(by)&&isNaN(dy))return '';
  if(!isNaN(by)&&!isNaN(dy)){const a=dy-by;return by+' — '+dy+(e.life==='willdie'?' (умрёт в '+a+' лет)':' ('+a+' лет)')}
  if(!isNaN(by))return 'Родился в '+by+' г.'+(e.life!=='dead'?' · сейчас '+(now-by)+' лет':'');
@@ -3787,16 +3798,19 @@ function cycleLife(e,node,card){
  e.life=LIFE_NEXT[e.life||'alive'];const L=LIFE[e.life];
  node.textContent=L[1]+' '+L[0];node.style.background=L[2];
  if(card)card.classList.toggle('dead',e.life==='dead');
- e.t=Date.now();save();
+ if(e.life==='alive')e.death='';e.t=Date.now();save();
 }
 function lifeChip(e){if(!hasLife(e)||!e.life)return null;const L=LIFE[e.life];return mk('button','chip hchip',{textContent:L[1]+' '+L[0],title:'Нажмите, чтобы сменить: жив, мёртв, умрёт',style:'background:'+L[2]+';color:#fff',onclick:ev=>cycleLife(e,ev.currentTarget)})}
 
 function popup(title){
- const m=mk('div','',{style:'position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;padding:12px'});
- const bx=mk('div','box',{style:'width:100%;max-width:560px;margin:0;max-height:88vh;overflow:auto'});
- const cl=()=>m.remove();bx.append(mk('h3','',{textContent:title}));
- m.append(bx);m.onclick=e=>{if(e.target===m)cl()};document.body.append(m);
- return {bx,cl,reset:t2=>{bx.replaceChildren(mk('h3','',{textContent:t2||title}))}};
+ const m=mk('div','',{style:'position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px'});
+ const fr=mk('div','',{style:'position:relative;width:100%;max-width:580px;max-height:88vh;display:flex;flex-direction:column;background:var(--sf,#fff);color:var(--tx,inherit);border:2px solid #d4a94a;border-radius:18px;box-shadow:0 12px 48px rgba(0,0,0,.7);overflow:hidden'});
+ const bx=mk('div','',{style:'padding:16px 18px 18px;overflow:auto;flex:1;min-height:0'});
+ const cl=()=>m.remove();
+ const x=mk('button','',{textContent:'✕',title:'Закрыть',onclick:cl,style:'position:absolute;top:8px;right:8px;z-index:2;min-width:40px;min-height:40px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#1c2030;color:#fff;border:1px solid #d4a94a'});
+ const hd=()=>mk('h3','',{textContent:title,style:'margin:0 44px 12px 0'});
+ bx.append(hd());fr.append(x,bx);m.append(fr);m.onclick=e=>{if(e.target===m)cl()};document.body.append(m);
+ return {bx,cl,reset:t2=>{bx.replaceChildren(mk('h3','',{textContent:t2||title,style:'margin:0 44px 12px 0'}))}};
 }
 function evForm(ev,after,preset){
  const b=book();const isNew=!ev;preset=preset||{};ev=ev||{id:uid(),y:preset.y||Math.min(YMAX,Math.max(YMIN,ui.year||b.now||YMIN)),m:preset.m||0,d:preset.d||0,title:'',text:'',ents:[]};
@@ -4487,13 +4501,73 @@ function chm(b,id){b.chm=b.chm||{};return b.chm[id]||(b.chm[id]={status:'draft',
 function wordsOf(d){return ((d.text||'').trim().split(/\s+/).filter(Boolean)).length}
 function openDoc(id){close();try{hideHome()}catch(_){}switchDoc(id)}
 function moveChapter(b,id,dir){const all=chapterDocs(b).map(d=>d.id);const vl=chapterDocs(b,volOf(b,docs[id])).map(d=>d.id);const i=vl.indexOf(id),j=i+dir;if(i<0||j<0||j>=vl.length)return;const x=all.indexOf(vl[i]),y=all.indexOf(vl[j]);[all[x],all[y]]=[all[y],all[x]];b.chorder=all;save();ui.keep=true;render()}
+
+/* ===== Перестановка и плитки глав ===== */
+function lpAttach(card,fn){let lpT=0,sx=0,sy=0;card.addEventListener('pointerdown',ev=>{card._lp=false;sx=ev.clientX;sy=ev.clientY;clearTimeout(lpT);lpT=setTimeout(()=>{card._lp=true;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}fn()},600)});card.addEventListener('pointermove',ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>10)clearTimeout(lpT)});['pointerup','pointercancel','pointerleave'].forEach(n=>card.addEventListener(n,()=>clearTimeout(lpT)));card.addEventListener('contextmenu',ev=>ev.preventDefault())}
+function swapBar(){
+ const w=mk('div');
+ w.append(mk('button','chip'+(ui.swapMode?' on':''),{textContent:ui.swapMode?'↔ Меняем местами — нажмите, чтобы выключить':'↔ Менять местами',style:'margin:0 0 10px',onclick:()=>{ui.swapMode=!ui.swapMode;ui.swapSel=null;ui.keep=true;render()}}));
+ if(ui.swapMode)w.append(mk('div','',{textContent:'Нажмите на первую карточку, затем на вторую: они поменяются местами. Повторное нажатие на первую отменяет выбор.',style:'font-size:13px;opacity:.85;margin:0 0 10px'}));
+ return w;
+}
+function swapEnts(aId,bId){
+ const b=book();const A=ent(aId),B=ent(bId);if(!A||!B)return;if(A.type!==B.type){showToast('Менять местами можно карточки одного раздела');return}
+ const pool=b.ents.filter(e=>e.type===A.type).sort((x,y)=>((x.ord===undefined?1e9:x.ord)-(y.ord===undefined?1e9:y.ord))||x.name.localeCompare(y.name,'ru'));
+ pool.forEach((e,i)=>e.ord=i);const t0=A.ord;A.ord=B.ord;B.ord=t0;save();
+}
+function swapChapters(b,a,c){
+ const all=chapterDocs(b).map(d=>d.id);const i=all.indexOf(a),j=all.indexOf(c);if(i<0||j<0)return;[all[i],all[j]]=[all[j],all[i]];b.chorder=all;save();
+}
+function swapPick(kind,id){
+ const key=kind+':'+id;const b=book();
+ if(!ui.swapSel||ui.swapSel.split(':')[0]!==kind){ui.swapSel=key;ui.keep=true;render();return}
+ if(ui.swapSel===key){ui.swapSel=null;ui.keep=true;render();return}
+ const a=ui.swapSel.split(':')[1];ui.swapSel=null;
+ if(kind==='e')swapEnts(a,id);
+ else if(kind==='c')swapChapters(b,a,id);
+ else if(kind==='v'){const i=b.vols.findIndex(v=>v.id===a),j=b.vols.findIndex(v=>v.id===id);if(i>=0&&j>=0){[b.vols[i],b.vols[j]]=[b.vols[j],b.vols[i]];save()}}
+ ui.keep=true;render();showToast('Поменяли местами');
+}
+function chapTileMenu(b,d,v0){
+ const P=popup('📄 '+(d.name||'Глава'));const m=chm(b,d.id);const bx=P.bx;
+ bx.append(mk('button','tip',{textContent:'✍️ Открыть главу',onclick:()=>{P.cl();ui.wid=d.id;ui.wlist=false;render()}}),
+  mk('button','tip',{textContent:'↔ Поменять местами с другой главой',onclick:()=>{P.cl();ui.swapMode=true;ui.swapSel='c:'+d.id;ui.keep=true;render()}}));
+ const ss=mk('select','',{onchange:x=>{m.status=x.target.value;save();P.cl();ui.keep=true;render()}});Object.keys(CHS).forEach(k=>ss.append(el('option',{value:k,textContent:'Статус: '+CHS[k][0],selected:m.status===k})));ss.value=m.status;
+ bx.append(ss,mk('div','q','',mk('label','',{textContent:'О чём глава'}),mk('input','',{type:'text',value:m.sum||'',oninput:x=>{m.sum=x.target.value;save()}})));
+ if(b.vols.length>1)bx.append(mk('div','',{textContent:'Перенести в другую книгу:',style:'margin-top:8px;font-weight:700'}),selB(b.vols.map(v=>[v.id,v.n]),volOf(b,d),v=>{m.vol=v;save();P.cl();ui.keep=true;render()}));
+ bx.append(mk('button','tip',{textContent:'🗑 Удалить главу',style:'color:#ef4444',onclick:()=>{if(!confirm('Переместить главу «'+(d.name||'Без названия')+'» в корзину?'))return;P.cl();flushWrite();try{moveToTrash(d.id)}catch(e){delete docs[d.id]}if(b.chm)delete b.chm[d.id];persist();save();ui.keep=true;render()}}));
+}
+function volTileMenu(b,v){
+ const P=popup('📕 '+v.n);const bx=P.bx;
+ bx.append(mk('button','tip',{textContent:'📖 Открыть книгу',onclick:()=>{P.cl();flushWrite();ui.vol=v.id;ui.wid=null;ui.keep=true;render()}}),
+  mk('button','tip',{textContent:'⚙ Название, годы, обложка',onclick:()=>{P.cl();volForm(b,v)}}),
+  mk('button','tip',{textContent:'↔ Поменять местами с другой книгой',onclick:()=>{P.cl();ui.swapMode=true;ui.swapSel='v:'+v.id;ui.keep=true;render()}}));
+}
 function writeList(c,b,v0,list){
- const hb=mk('div','box');hb.append(mk('h3','',{textContent:'✍️ Писать · цикл «'+b.name+'»'}),volBar(b),mk('div','',{textContent:v0.n+': глав '+list.length+' · слов '+list.reduce((a,d)=>a+wordsOf(d),0),style:'font-weight:600;margin:6px 0 10px'}));
- hb.append(mk('div','row2','',mk('button','',{textContent:'✍️ К тексту',style:'flex:1',onclick:()=>{ui.wlist=false;render()}}),mk('button','',{textContent:'＋ Новая глава',style:'flex:1',onclick:()=>newChapterInline(b)})),mk('button','tip',{textContent:'📘 Собрать книгу (EPUB, DOCX) и справочник',onclick:()=>manuscriptPopup(b)}));
+ const hb=mk('div','box');hb.append(mk('h3','',{textContent:'✍️ Писать · цикл «'+b.name+'»'}),swapBar());c.append(hb);
+ const card0=(cls,col,sel,open,menu)=>{const card=mk('button','ccard',{style:'--tc:'+col,onclick:()=>{if(card._lp){card._lp=false;return}open()}});lpAttach(card,menu);if(sel)card.style.outline='3px solid #d4a94a';return card};
+ const bk=mk('div','box');bk.append(mk('h3','',{textContent:'📚 Книги цикла'}));const bg=mk('div','cgrid');
+ b.vols.forEach((v,vi)=>{const ds=chapterDocs(b,v.id);const w=ds.reduce((a,d)=>a+wordsOf(d),0);
+  const card=card0('', '#d4a94a',ui.swapSel==='v:'+v.id,()=>{if(ui.swapMode){swapPick('v',v.id);return}flushWrite();ui.vol=v.id;ui.wid=null;ui.keep=true;render()},()=>volTileMenu(b,v));
+  if(v.id===v0.id)card.style.boxShadow='0 0 0 2px #d4a94a';
+  const ban=mk('div','cban');ban.append(mk('span','ctype',{textContent:'📕 Книга '+(vi+1)}),mk('span','cst',{textContent:v.id===v0.id?'Открыта':'',style:'background:#d4a94a;color:#000'}));
+  const body=mk('div','cbody');body.append(mk('b','cname',{textContent:v.n}));if(v.sum)body.append(mk('div','csum',{textContent:v.sum}));
+  card.append(ban,mk('div','cav',{textContent:'📕',style:'width:76px;height:76px;display:flex;align-items:center;justify-content:center;font-size:36px'}),body,mk('div','cfoot','',mk('span','',{textContent:'глав: '+ds.length}),mk('span','',{textContent:w+' сл.'})));bg.append(card)});
+ const nv=mk('button','ccard',{style:'--tc:#d4a94a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;min-height:140px',textContent:'＋ Новая книга',onclick:()=>newVolume(b)});bg.append(nv);
+ bk.append(bg);c.append(bk);
+ const cb=mk('div','box');cb.append(mk('h3','',{textContent:'📄 Главы: '+v0.n+' · '+list.length+' · слов '+list.reduce((a,d)=>a+wordsOf(d),0)}));const cg=mk('div','cgrid');
+ list.forEach((d,i)=>{const m=chm(b,d.id),st=CHS[m.status]||CHS.draft;const w=wordsOf(d);
+  const card=card0('',st[1],ui.swapSel==='c:'+d.id,()=>{if(ui.swapMode){swapPick('c',d.id);return}ui.wid=d.id;ui.wlist=false;render()},()=>chapTileMenu(b,d,v0));
+  const ban=mk('div','cban');ban.append(mk('span','ctype',{textContent:'📄 Глава '+(i+1)}),mk('span','cst',{textContent:st[0],style:'background:'+st[1]}));
+  const body=mk('div','cbody');body.append(mk('b','cname',{textContent:d.name||'Без названия'}));const sm=(m.sum||'').trim()||(d.text||'').trim().slice(0,90);if(sm)body.append(mk('div','csum',{textContent:sm}));
+  card.append(ban,mk('div','cav',{textContent:String(i+1),style:'width:76px;height:76px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800'}),body,mk('div','cfoot','',mk('span','',{textContent:w+' сл.'}),mk('div','bar','',el('i',{style:'width:'+Math.min(100,Math.round(w/30))+'%'})),mk('span','',{textContent:(b.chgoal?Math.min(100,Math.round(w/b.chgoal*100)):Math.min(100,Math.round(w/30)))+'%'})));
+  cg.append(card)});
+ cg.append(mk('button','ccard',{style:'--tc:#22c55e;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;min-height:140px',textContent:'＋ Новая глава',onclick:()=>newChapterInline(b)}));
+ cb.append(cg);c.append(cb);
+ const fb=mk('div','box');fb.append(mk('button','tip',{textContent:'📘 Собрать книгу (EPUB, DOCX) и справочник',onclick:()=>manuscriptPopup(b)}));
  const others=Object.values(docs).filter(d=>(d.type||'text')==='text'&&d.folder!==bookTag(b)&&(d.text||'').trim());
- if(others.length){const sel=mk('select');sel.append(el('option',{value:'',textContent:'＋ Добавить существующий документ как главу…'}));others.forEach(d=>sel.append(el('option',{value:d.id,textContent:d.name||'Без названия'})));
-  sel.onchange=()=>{if(!sel.value)return;docs[sel.value].folder=bookTag(b);chm(b,sel.value).vol=v0.id;persist();save();ui.keep=true;render()};hb.append(sel)}
- c.append(hb);chapterRows(c,b,v0,list);
+ if(others.length){const sel=mk('select');sel.append(el('option',{value:'',textContent:'＋ Добавить существующий документ как главу…'}));others.forEach(d=>sel.append(el('option',{value:d.id,textContent:d.name||'Без названия'})));sel.onchange=()=>{if(!sel.value)return;docs[sel.value].folder=bookTag(b);chm(b,sel.value).vol=v0.id;persist();save();ui.keep=true;render()};fb.append(sel)}
+ c.append(fb);
 }
 function chapterRows(c,b,v0,list){
  if(!list.length){c.append(mk('div','box',{textContent:'Глав пока нет. Создайте первую главу или добавьте готовый документ.'}));return}
@@ -4802,6 +4876,7 @@ function writeView(c){
  list.forEach((x,k)=>sel.append(el('option',{value:x.id,textContent:(k+1)+'. '+(x.name||'Без названия'),selected:x.id===id})));sel.value=id;
  const top=mk('div','box');
  const r1=mk('div','row2');if(bookSel){bookSel.style.flex='1';r1.append(bookSel)}else r1.append(mk('b','',{textContent:'📕 '+v0.n,style:'flex:1;font-size:16px'}));
+ r1.prepend(mk('button','',{textContent:'← Главы',title:'К книгам и главам',onclick:()=>{flushWrite();ui.wlist=true;render()}}));
  r1.append(mk('button','',{textContent:'⋯',title:'Ещё: список глав, новая книга, удалить главу',style:'min-width:52px;font-size:20px',onclick:()=>chapterMenu(b,d,v0,list,i)}));
  top.append(r1);
  top.append(mk('div','row2','',mk('button','',{textContent:'◀',disabled:i===0,onclick:()=>go2(i-1)}),sel,mk('button','',{textContent:'▶',disabled:i===list.length-1,onclick:()=>go2(i+1)}),mk('button','',{textContent:'＋',title:'Новая глава',onclick:()=>newChapterInline(b)})));
@@ -4873,7 +4948,7 @@ function giftText0(e){
  if(e.type!=='char')return '';
  const st=e.stage?' · '+e.stage+' ступень'+(e.stage==6?' (паладин)':e.stage==7?' (хранитель)':''):'';
  if(e.ability==='mage'||(ms.length&&e.ability!=='human'))return '🔮 '+(ms.length?ms.join(', '):'Маг')+st;
- if(e.ability==='human')return '👤 Обычный человек';
+ if(e.ability==='human')return '👤 Человек';
  return '';
 }
 function magicPick(e){
@@ -4935,7 +5010,7 @@ function volsBox(b){
 const STAT_NEXT={draft:'dev',dev:'done',done:'draft'};
 function cycleStatus(e,node){
  e.status=STAT_NEXT[e.status||'draft'];const st=STAT[e.status];
- node.textContent=st[0];node.style.background=st[1];save();
+ node.textContent=st[0];node.style.background=st[1];save();ui.keep=true;render();
 }
 function selB(opts,val,cb,ph){
  const s=mk('select');if(ph!=null)s.append(el('option',{value:'',textContent:ph}));
@@ -5184,7 +5259,7 @@ function nameSuggest(type,opts){
 function namePopup(type,cb,e,opts){
  const b=book();opts=opts||{};const T=TM[type];const person=['char','keeper','paladin'].includes(type);
  const P=popup((e?'Название: ':'Новая карточка: ')+(T?T.one:'карточка'));const bx=P.bx;
- const inp=mk('input','',{type:'text',value:e?e.name:'',placeholder:'Введите или выберите из подсказок'});
+ const inp=mk('input','',{nowrap:true,type:'text',value:e?e.name:'',placeholder:'Введите или выберите из подсказок'});
  let gender=opts.gender||(e&&e.gender)||'';let surname=person?(opts.surnameFrom?'family':'family'):'';
  bx.append(inp);
  const gsel=person?selB([['m','Мужское имя'],['f','Женское имя']],gender,v=>{gender=v;draw()},'Любое имя'):null;
@@ -5439,7 +5514,7 @@ function manuscriptPopup(b){
 }
 
 /* ====== Новые типы карточек и статус «в работе» ====== */
-const NEW_TYPES=[
+const NEW_TYPES=[/*убрано*/].concat([]);const _OLD_NT=[
  {n:'Обычаи и казни',one:'обычай или наказание',ic:'⚖️',color:'#6b21a8',qs:['Что это за обычай и как проходит?','Кому он выгоден и кто его защищает?','Что бывает с теми, кто нарушает его?','Как он изменился со временем?','Какую историю о нём не любят вспоминать?']}
 ];
 function seedFeat(b){
@@ -5466,8 +5541,9 @@ function list(c,type){
  if(!ui.flt||ui.fltTab!==type){ui.flt={q:'',types:[],to:'',field:'',none:false,low:false,life:'',tag:'',gift:'',weap:''};ui.fltTab=type}
  const F=ui.flt;
  if(fixed)c.append(mk('button','hbtn-create',{textContent:'＋ '+T.add,style:'width:100%;margin:0 0 14px',onclick:()=>addEntity(type)}));
+ c.append(swapBar());
  const fb=mk('div','box');const res=mk('div');
- const q=mk('input','',{type:'text',placeholder:'🔍 Поиск по названию и тексту',value:F.q,oninput:e=>{F.q=e.target.value;apply()}});
+ const q=mk('input','',{nowrap:true,type:'text',placeholder:'🔍 Поиск по названию и тексту',value:F.q,oninput:e=>{F.q=e.target.value;apply()}});
  fb.append(q);
  const pool=b.ents.filter(e=>fixed?e.type===type:true);
  const to=mk('select','',{onchange:e=>{F.to=e.target.value;apply()}});
@@ -5484,7 +5560,7 @@ function list(c,type){
  const allTags={};pool.forEach(e=>tagsOf(e).forEach(x=>allTags[x]=(allTags[x]||0)+1));const tagRow=mk('div','chips');Object.keys(allTags).sort().slice(0,30).forEach(x=>tagRow.append(mk('button','chip'+(F.tag===x?' on':''),{textContent:'#'+x+' · '+allTags[x],onclick:()=>{F.tag=F.tag===x?'':x;ui.keep=true;render()}})));
  if(tagRow.children.length)fb.append(tagRow);
  if(type==='char'){
-  const gf=mk('select','',{onchange:x=>{F.gift=x.target.value;apply()}});gf.append(el('option',{value:'',textContent:'Любой дар'}),el('option',{value:'human',textContent:'👤 Обычные люди'}),el('option',{value:'mage',textContent:'🔮 Все маги'}));
+  const gf=mk('select','',{onchange:x=>{F.gift=x.target.value;apply()}});gf.append(el('option',{value:'',textContent:'Любой дар'}),el('option',{value:'human',textContent:'👤 Люди'}),el('option',{value:'mage',textContent:'🔮 Все маги'}));
   b.ents.filter(x=>x.type==='mage').forEach(x=>gf.append(el('option',{value:x.id,textContent:'🔮 '+x.name})));gf.value=F.gift||'';
   const ws=[...new Set(pool.map(e=>(e.weapon||'').trim()).filter(Boolean))].sort();
   const wf=mk('select','',{onchange:x=>{F.weap=x.target.value;apply()}});wf.append(el('option',{value:'',textContent:'Любое оружие'}));ws.forEach(w=>wf.append(el('option',{value:w,textContent:'⚔️ '+w})));wf.value=F.weap||'';
@@ -5511,7 +5587,7 @@ function list(c,type){
   if(F.none)arr=arr.filter(e=>!hasAnyLink(e));
   if(F.low)arr=arr.filter(e=>prog(e).p<50);
   const order=TYPES.map(x=>x.k);
-  arr.sort((x,y)=>(fixed?0:order.indexOf(x.type)-order.indexOf(y.type))||x.name.localeCompare(y.name,'ru'));
+  arr.sort((x,y)=>(fixed?0:order.indexOf(x.type)-order.indexOf(y.type))||((x.ord===undefined?1e9:x.ord)-(y.ord===undefined?1e9:y.ord))||x.name.localeCompare(y.name,'ru'));
   res.replaceChildren();
   res.append(mk('div','',{textContent:'Найдено карточек: '+arr.length,style:'font-weight:600;margin:4px 4px 10px'}));
   if(!arr.length&&!pool.length)res.append(mk('div','box',{textContent:fixed?'Здесь пока пусто. Создайте первую карточку кнопкой выше.':'Карточек пока нет.'}));
@@ -5527,24 +5603,24 @@ function editor(c,e){
  const F=(lab,node)=>{const w=mk('div','q');w.append(mk('label','',{textContent:lab}),node);return w};
  const inp=(k,ph,extra)=>mk('input','',Object.assign({type:'text',value:e[k]||'',placeholder:ph||'',oninput:x=>{e[k]=x.target.value;e.t=Date.now();save()}},extra||{}));
  const nm=inp('name','',{style:'font-size:20px;font-weight:700'});
- const rl=inp('role','Выберите или впишите');rl.setAttribute('list','dl_role_'+e.type);
+ const rl=inp('role','Выберите или впишите',{nowrap:true});rl.setAttribute('list','dl_role_'+e.type);
  const dl=el('datalist',{id:'dl_role_'+e.type});(ROLES[e.type]||[]).forEach(x=>dl.append(el('option',{value:x})));
- const ss=mk('select','',{onchange:x=>{e.status=x.target.value;save()}});Object.keys(STAT).forEach(k=>ss.append(el('option',{value:k,textContent:STAT[k][0],selected:(e.status||'draft')===k})));ss.value=e.status||'draft';
+ const ss=mk('select','',{onchange:x=>{e.status=x.target.value;save();ui.keep=true;render()}});Object.keys(STAT).forEach(k=>ss.append(el('option',{value:k,textContent:STAT[k][0],selected:(e.status||'draft')===k})));ss.value=e.status||'draft';
  const ph=mk('div','row2');
  ph.append(avatar(e,72),mk('button','',{textContent:'🖼 Загрузить портрет',style:'flex:1',onclick:()=>pickImage(d=>{e.img=d;save();ui.keep=true;render()})}));
  if(e.img)ph.append(mk('button','',{textContent:'✕',title:'Убрать портрет',onclick:()=>{e.img='';save();ui.keep=true;render()}}));
  const bar=mk('div','bar','',el('i',{style:'width:'+p.p+'%'}));
  const pt=mk('div','',{textContent:'Раскрыто '+p.a+' из '+p.n+' вопросов',style:'margin-top:6px;font-weight:600'});
- const wi=mk('input','',{type:'text',value:e.weapon||'',placeholder:'Например: двуручный меч «Скорбь»',oninput:x=>{e.weapon=x.target.value;save()},onchange:x=>{if(e.weapon.trim()&&e.weaponArt){e.weaponArt='';save();ui.keep=true;render()}}});wi.setAttribute('list','dl_weap');
+ const wi=mk('input','',{nowrap:true,type:'text',value:e.weapon||'',placeholder:'Например: двуручный меч «Скорбь»',oninput:x=>{e.weapon=x.target.value;save()},onchange:x=>{if(e.weapon.trim()&&e.weaponArt){e.weaponArt='';save();ui.keep=true;render()}}});wi.setAttribute('list','dl_weap');
  const wa=selB(book().ents.filter(x=>x.type==='artifact').map(x=>[x.id,x.name]),e.weaponArt||'',v=>{e.weaponArt=v;if(v){e.weapon='';e.rel=e.rel||{};e.rel.items=e.rel.items||[];if(!e.rel.items.includes(v))e.rel.items.push(v)}save();ui.keep=true;render()},'Не выбран');
  const wdl=el('datalist',{id:'dl_weap'});WEAPONS.forEach(x=>wdl.append(el('option',{value:x})));
- const gs=mk('select','',{onchange:x=>{e.ability=x.target.value;save();ui.keep=true;render()}});[['','Не указано'],['human','👤 Обычный человек'],['mage','🔮 Маг']].forEach(([v,n])=>gs.append(el('option',{value:v,textContent:n,selected:(e.ability||'')===v})));gs.value=e.ability||'';
- const lf=mk('select','',{onchange:x=>{e.life=x.target.value;save()}});Object.keys(LIFE).forEach(k=>lf.append(el('option',{value:k,textContent:LIFE[k][1]+' '+LIFE[k][0],selected:e.life===k})));lf.value=e.life||'alive';
+ const gv0=e.immortal?(e.ability==='mage'?'immmage':'immhuman'):(e.ability||'');const gs=mk('select','',{onchange:x=>{const v=x.target.value;if(v==='immmage'){e.ability='mage';e.immortal=true}else if(v==='immhuman'){e.ability='human';e.immortal=true}else{e.ability=v;e.immortal=false}save();ui.keep=true;render()}});[['','Не указано'],['human','👤 Человек'],['mage','🔮 Маг'],['immhuman','♾ Бессмертный человек'],['immmage','♾ Бессмертный маг']].forEach(([v,n])=>gs.append(el('option',{value:v,textContent:n,selected:gv0===v})));gs.value=gv0;
+ const lf=mk('select','',{onchange:x=>{e.life=x.target.value;if(e.life==='alive')e.death='';save();ui.keep=true;render()}});Object.keys(LIFE).forEach(k=>lf.append(el('option',{value:k,textContent:LIFE[k][1]+' '+LIFE[k][0],selected:e.life===k})));lf.value=e.life||'alive';
  const yr=(k)=>mk('input','',{type:'number',value:e[k]===''||e[k]===undefined?'':e[k],placeholder:'год',oninput:x=>{e[k]=x.target.value===''?'':parseInt(x.target.value);save()}});
  try{snapCard(e)}catch(_){}
  const person=hasLife(e);
  const imm=mk('button','chip'+(e.immortal?' on':''),{textContent:e.immortal?'♾ Бессмертный (нажмите, чтобы снять)':'Смертный (нажмите: сделать бессмертным)',onclick:()=>{e.immortal=!e.immortal;save();ui.keep=true;render()}});
- top.append(ph,F('Название',mk('div','row2','',nm,mk('button','',{textContent:'🎲',title:'Подобрать имя или название',style:'flex:none;min-width:52px',onclick:()=>namePopup(e.type,v=>{e.name=v;nm.value=v;save()},e)}))),F('Кратко: кто или что это',inp('sum')),F('Роль',rl),dl,F('Статус работы над карточкой',ss),...(['char','keeper','paladin'].includes(e.type)?[F('Пол',selB([['m','Мужской'],['f','Женский']],e.gender||'',v=>{e.gender=v;save();ui.keep=true;render()},'Не указан')),F('Оружие: название или тип',wi),wdl,F('Оружие из артефактов (выберите карточку)',wa)]:[]),...(e.type==='char'?[F('Дар: обычный человек или маг',gs),F('Бессмертие (и для мага, и для человека)',imm),...(e.ability==='mage'?[magicPick(e),F('Ступень магии (всего 7)',selB([1,2,3,4,5,6,7].map(n=>[n,n+' ступень'+(n===6?' — паладин':n===7?' — хранитель':'')]),e.stage||'',v=>{e.stage=v===''?'':parseInt(v);save()},'Не указана'))]:[])]:[]),...(person?[F('Судьба: жив, мёртв или умрёт по сюжету',lf)]:[]),F(person?'Год рождения':'Год основания',yr('birth')),F(person?'Год смерти (или год гибели по сюжету)':'Год гибели или падения',yr('death')),F('Теги через запятую',inp('tags')),F('Другие имена и прозвища через запятую (по ним ищутся упоминания в тексте)',inp('alias')),bar,pt,
+ top.append(ph,F('Название',mk('div','row2','',nm,mk('button','',{textContent:'🎲',title:'Подобрать имя или название',style:'flex:none;min-width:52px',onclick:()=>namePopup(e.type,v=>{e.name=v;nm.value=v;save()},e)}))),F('Кратко: кто или что это',inp('sum')),F('Роль',rl),dl,F('Статус работы над карточкой',ss),...(['char','keeper','paladin'].includes(e.type)?[F('Пол',selB([['m','Мужской'],['f','Женский']],e.gender||'',v=>{e.gender=v;save();ui.keep=true;render()},'Не указан')),F('Оружие: название или тип',wi),wdl,F('Оружие из артефактов (выберите карточку)',wa)]:[]),...(e.type==='char'?[F('Дар',gs),...(e.ability==='mage'?[magicPick(e),F('Ступень магии (всего 7)',selB([1,2,3,4,5,6,7].map(n=>[n,n+' ступень'+(n===6?' — паладин':n===7?' — хранитель':'')]),e.stage||'',v=>{e.stage=v===''?'':parseInt(v);save()},'Не указана'))]:[])]:[]),...(person?[F('Судьба: жив, мёртв или умрёт по сюжету',lf)]:[]),F(person?'Год рождения':'Год основания',yr('birth')),...((person&&(e.life||'alive')==='alive')?[]:[F(person?'Год смерти (или год гибели по сюжету)':'Год гибели или падения',yr('death'))]),F('Теги через запятую',inp('tags')),F('Другие имена и прозвища через запятую (по ним ищутся упоминания в тексте)',inp('alias')),bar,pt,
   mk('div','row2','',
    mk('button','',{textContent:'🎲 Случайный вопрос',style:'flex:1',onclick:()=>randQ(e)}),
    mk('button','',{textContent:'👁 Карточка',onclick:()=>{ui.mode='view';render()}}),mk('button','',{textContent:'📋 Копия',onclick:()=>dupEntity(e)}),mk('button','',{textContent:'⏪',title:'История изменений карточки',onclick:()=>histPopup(e)}),mk('button','',{textContent:'🗑',title:'Удалить',onclick:()=>{if(confirm('Удалить «'+e.name+'»? Её можно будет вернуть из корзины карточек на «Обзоре».')){delEntity(e);ui.eid=null;ui.hist=[];render()}}})));
@@ -5552,7 +5628,7 @@ function editor(c,e){
  {const nbx=mk('div','box');nbx.append(mk('h3','',{textContent:'📝 Свободные заметки'}),mk('div','',{textContent:'Здесь лежит всё, что перенесено из Novelist: биография, заметки автора, дополнительные данные. Можно править и дописывать.',style:'font-size:13px;opacity:.8;margin:4px 0 8px'}),ta(e.notes||'','Свободные заметки, биография, идеи…',v=>{e.notes=v;e.t=Date.now();save()}));c.append(nbx)}
  const fb=mk('div','box');fb.append(mk('h3','',{textContent:'📋 Быстрые факты'}));
  const fdl=el('datalist',{id:'dl_f_'+e.type});(FACTS[e.type]||[]).forEach(x=>fdl.append(el('option',{value:x})));fb.append(fdl);
- (e.facts||[]).forEach((f,i)=>{const k=mk('input','',{type:'text',value:f.k,placeholder:'Поле',style:'flex:1',oninput:x=>{f.k=x.target.value;save()}});k.setAttribute('list','dl_f_'+e.type);
+ (e.facts||[]).forEach((f,i)=>{const k=mk('input','',{nowrap:true,type:'text',value:f.k,placeholder:'Поле',style:'flex:1',oninput:x=>{f.k=x.target.value;save()}});k.setAttribute('list','dl_f_'+e.type);
   const vi=mk('input','',{type:'text',value:f.v,placeholder:'Значение',style:'flex:2',oninput:x=>{f.v=x.target.value;save()}});
   k.onchange=()=>{if(FVAL[f.k]){ui.keep=true;render()}};
   if(FVAL[f.k]){const dv=el('datalist',{id:'dlv_'+i});FVAL[f.k].forEach(x=>dv.append(el('option',{value:x})));fb.append(dv);vi.setAttribute('list','dlv_'+i)}
@@ -5875,7 +5951,7 @@ function printManuscript(b){
 /* ===== Ещё функции ===== */
 ['Страхи','Мечты','Слабости','Привычки и распорядок','Любимые слова и ругательства','Манера речи','Секреты (и кто о них знает)','Имена: полное, ласкательное, фамилия'].forEach(k=>{if(!FACTS.char.includes(k))FACTS.char.push(k)});
 function searchAll(b){
- const P=popup('🔍 Поиск по всему миру и главам');const inp=mk('input','',{type:'text',placeholder:'Слово, имя, фраза…',style:'font-size:18px'});const out=mk('div');P.bx.append(inp,out,mk('button','tip',{textContent:'Закрыть',onclick:P.cl}));setTimeout(()=>inp.focus(),80);
+ const P=popup('🔍 Поиск по всему миру и главам');const inp=mk('input','',{nowrap:true,type:'text',placeholder:'Слово, имя, фраза…',style:'font-size:18px'});const out=mk('div');P.bx.append(inp,out,mk('button','tip',{textContent:'Закрыть',onclick:P.cl}));setTimeout(()=>inp.focus(),80);
  let T=0;inp.oninput=()=>{clearTimeout(T);T=setTimeout(()=>{const q=nzs(inp.value);out.replaceChildren();if(q.length<2)return;let n=0;
   chapterDocs(b).forEach(d=>{const tx=d.text||'';const k=nzs(tx).indexOf(q);if(k>=0&&n<30){n++;const sn=tx.slice(Math.max(0,k-40),k+q.length+60).replace(/\s+/g,' ');out.append(mk('button','tip',{textContent:'📄 '+(d.name||'Глава')+': …'+sn+'…',style:'text-align:left',onclick:()=>{P.cl();flushWrite();ui.vol=volOf(b,d);ui.wid=d.id;ui.wlist=false;ui.tab='write';render()}}))}});
   b.ents.forEach(e=>{if(n>=60)return;const hay=nzs([e.name,e.sum,e.alias,e.notes,e.tags].join(' '));if(hay.includes(q)){n++;out.append(mk('button','tip',{textContent:(TM[e.type]?TM[e.type].ic+' ':'')+e.name+(e.sum?' — '+e.sum:''),style:'text-align:left',onclick:()=>{P.cl();go(e.id)}}))}});
@@ -5915,9 +5991,11 @@ function recapPopup(b,id){
 }
 function lev(a,b2){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i]}for(let j=0;j<=b2.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b2.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b2[j-1]?0:1));return m[a.length][b2.length]}
 function similarNames(b){
- const rows=[];const L=b.ents;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const x=nzs(L[i].name),y=nzs(L[j].name);if(!x||!y||x===y)continue;
-  const d=lev(x,y);if(d<=2&&Math.min(x.length,y.length)>=5&&Math.abs(x.length-y.length)<=2)rows.push([L[i].id,L[i].name+'  ≈  '+L[j].name])}
- listPopup('🔤 Похожие имена',rows,'Похожих имён не найдено ✔');
+ const rows=[];const L=b.ents;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const x=nzs(L[i].name),y=nzs(L[j].name);if(!x||!y||x===y||L[i].type!==L[j].type)continue;
+  const d=lev(x,y);if(d<=2&&Math.min(x.length,y.length)>=5&&Math.abs(x.length-y.length)<=2)rows.push([L[i],L[j]])}
+ const P=popup('🔤 Похожие имена');if(!rows.length)P.bx.append(mk('div','',{textContent:'Похожих имён не найдено ✔'}));
+ rows.forEach(([A,B])=>P.bx.append(mk('div','box',{style:'margin:8px 0;padding:10px'},mk('div','',{textContent:(TM[A.type]?TM[A.type].ic+' ':'')+A.name+'  ≈  '+B.name,style:'font-weight:700;margin-bottom:6px'}),mk('div','row2','',mk('button','',{textContent:'📖 «'+A.name+'»',onclick:()=>{P.cl();go(A.id)}}),mk('button','',{textContent:'📖 «'+B.name+'»',onclick:()=>{P.cl();go(B.id)}}),mk('button','',{textContent:'🔀 Объединить',onclick:()=>{P.cl();mergeConfirm(A,B)}})))));
+ P.bx.append(mk('div','',{textContent:'Карточки не удаляются автоматически: решайте сами по каждой паре.',style:'font-size:12px;opacity:.7;margin-top:6px'}),mk('button','tip',{textContent:'Закрыть',onclick:P.cl}));
 }
 function mergeNext(b,list,i){
  const d=list[i],nx=list[i+1];if(!nx)return;if(!confirm('Добавить текст главы «'+(nx.name||'')+'» в конец главы «'+(d.name||'')+'»? Следующая уйдёт в корзину.'))return;
@@ -6034,6 +6112,50 @@ function marksPopup(ed2){
  P.bx.append(mk('button','tip',{textContent:'Закрыть',onclick:P.cl}));
 }
 
+/* ===== Объединение карточек ===== */
+function mergeEnts(keepId,dropId){
+ const b=book();const K=ent(keepId),D=ent(dropId);if(!K||!D||K===D)return false;
+ const emp=v=>v===undefined||v===null||String(v).trim()==='';
+ ['sum','role','gender','weapon','weaponArt','ability','stage','birth','death','img','life'].forEach(k=>{if(emp(K[k])&&!emp(D[k]))K[k]=D[k]});
+ if(D.immortal)K.immortal=true;if(D.status==='done'||K.status==='done')K.status='done';
+ const al=new Set((K.alias||'').split(',').map(s=>s.trim()).filter(Boolean));(D.alias||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>al.add(s));if(nzs(D.name)!==nzs(K.name))al.add(D.name);K.alias=[...al].join(', ');
+ const tg=new Set((K.tags||'').split(',').map(s=>s.trim()).filter(Boolean));(D.tags||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>tg.add(s));K.tags=[...tg].join(', ');
+ const note=(a,b2)=>emp(b2)?a:(emp(a)?b2:(a.trim()===b2.trim()?a:a+'\n\n— Из карточки «'+D.name+'» —\n'+b2));
+ K.notes=note(K.notes||'',D.notes||'');K.f=K.f||{};Object.keys(D.f||{}).forEach(k=>{K.f[k]=note(K.f[k]||'',D.f[k]||'')});
+ K.facts=K.facts||[];(D.facts||[]).forEach(f=>{if(emp(f.v))return;const ex=K.facts.find(x=>x.k===f.k);if(!ex)K.facts.push({k:f.k,v:f.v});else if(emp(ex.v))ex.v=f.v;else if(ex.v.trim()!==f.v.trim())K.facts.push({k:f.k+' (из «'+D.name+'»)',v:f.v})});
+ K.xq=(K.xq||[]).concat((D.xq||[]).filter(x=>!(K.xq||[]).some(y=>nzs(y.q)===nzs(x.q))));
+ K.prog=(K.prog||[]).concat(D.prog||[]);K.gal=(K.gal||[]).concat(D.gal||[]);K.route=(K.route||[]).concat(D.route||[]);
+ K.hq=[...new Set((K.hq||[]).concat(D.hq||[]))];K.hf=[...new Set((K.hf||[]).concat(D.hf||[]))];
+ K.rel=K.rel||{};Object.keys(D.rel||{}).forEach(f=>{K.rel[f]=[...new Set((K.rel[f]||[]).concat(D.rel[f]||[]))]});
+ K.links=K.links||[];(D.links||[]).forEach(l=>{if(!K.links.some(x=>x.to===l.to&&x.label===l.label))K.links.push(l)});
+ K.hist=K.hist||[];K.t=Date.now();
+ b.etrash=b.etrash||[];b.etrash.unshift({t:Date.now(),e:JSON.parse(JSON.stringify(D))});b.etrash=b.etrash.slice(0,60);
+ b.ents=b.ents.filter(x=>x!==D);
+ b.ents.forEach(x=>{
+  Object.keys(x.rel||{}).forEach(f=>{const a=x.rel[f]||[];if(a.includes(dropId)){x.rel[f]=[...new Set(a.map(i=>i===dropId?keepId:i))]}if(x===K)x.rel[f]=(x.rel[f]||[]).filter(i=>i!==keepId)});
+  (x.links||[]).forEach(l=>{if(l.to===dropId)l.to=keepId});x.links=(x.links||[]).filter(l=>!(x===K&&l.to===keepId));
+  if(x.weaponArt===dropId)x.weaponArt=keepId;(x.route||[]).forEach(s=>{if(s.to===dropId)s.to=keepId})});
+ (b.events||[]).forEach(v=>{v.ents=[...new Set((v.ents||[]).map(i=>i===dropId?keepId:i))]});
+ (b.maps||[]).forEach(m=>(m.pins||[]).forEach(p=>{if(p.ent===dropId)p.ent=keepId}));
+ ['arcs','mys','rels'].forEach(k=>(b[k]||[]).forEach(it=>{['ent','a','b'].forEach(f=>{if(it[f]===dropId)it[f]=keepId})}));
+ if(ui.eid===dropId)ui.eid=keepId;
+ save();return true;
+}
+function mergeConfirm(A,B){
+ const P=popup('🔀 Объединить карточки');
+ P.bx.append(mk('div','',{textContent:'Какую карточку оставить? Данные второй добавятся в неё: пустые поля заполнятся, тексты и связи сложатся. Все ссылки на вторую карточку переключатся на первую. Вторая уйдёт в корзину карточек, её можно вернуть.',style:'margin:0 0 12px;font-size:14px'}));
+ [[A,B],[B,A]].forEach(([k,d])=>P.bx.append(mk('button','tip',{textContent:'Оставить «'+k.name+'», добавить данные из «'+d.name+'»',style:'text-align:left',onclick:()=>{if(!confirm('Объединить: оставить «'+k.name+'», перенести данные из «'+d.name+'»?'))return;P.cl();mergeEnts(k.id,d.id);ui.keep=true;render();showToast('Карточки объединены')}})));
+ P.bx.append(mk('button','tip',{textContent:'Отмена',onclick:P.cl}));
+}
+function mergePicker(e){
+ const b=book();const P=popup('🔀 Объединить «'+e.name+'» с…');
+ const sim=x=>lev(nzs(x.name),nzs(e.name));
+ const L=b.ents.filter(x=>x.type===e.type&&x.id!==e.id).sort((x,y)=>sim(x)-sim(y)||x.name.localeCompare(y.name,'ru'));
+ if(!L.length)P.bx.append(mk('div','',{textContent:'В этом разделе нет других карточек'}));
+ L.forEach(x=>P.bx.append(mk('button','tip',{textContent:x.name+(sim(x)<=3?'  ← похожее имя':''),style:'text-align:left',onclick:()=>{P.cl();mergeConfirm(e,x)}})));
+ P.bx.append(mk('button','tip',{textContent:'Отмена',onclick:P.cl}));
+}
+
 function overview(c){
  const b=book();
  c.append(fsBox(b));
@@ -6080,7 +6202,7 @@ function overview(c){
 function reverseAny(e){return Object.keys(reverse(e)).length>0}
 function advice(b){
  const out=chronoCheck(b).slice(0,3).map(x=>({text:'⚠ '+x.text,go:x.go}));
- b.ents.filter(e=>e.type==='char'&&!e.ability).slice(0,2).forEach(e=>out.push({text:'🔮 «'+e.name+'»: маг или обычный человек?',go:()=>{ui.hist=[];go(e.id);ui.mode='edit';render()}}));
+ b.ents.filter(e=>e.type==='char'&&!e.ability).slice(0,2).forEach(e=>out.push({text:'🔮 «'+e.name+'»: маг или человек?',go:()=>{ui.hist=[];go(e.id);ui.mode='edit';render()}}));
  b.ents.filter(e=>e.type==='char'&&!weaponText(e)).slice(0,2).forEach(e=>out.push({text:'⚔️ «'+e.name+'»: какое у него оружие?',go:()=>{ui.hist=[];go(e.id);ui.mode='edit';render()}}));const by=k=>b.ents.filter(e=>e.type===k);
  b.ents.filter(e=>hasLife(e)&&e.life==='dead'&&e.death==='').forEach(e=>out.push({text:'💀 «'+e.name+'» мёртв, но год смерти не указан.',go:()=>go(e.id)}));
  b.ents.filter(e=>hasLife(e)&&e.life==='willdie'&&e.death==='').forEach(e=>out.push({text:'⏳ «'+e.name+'» умрёт — когда? Укажите год гибели.',go:()=>go(e.id)}));
@@ -6111,11 +6233,9 @@ function mdBook(b){
 function dl(name,txt,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function exportMenu(){
  const b=book();const nm=b.name.replace(/[\\/:*?"<>|]+/g,'_');
- const m=mk('div','',{style:'position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;padding:12px'});
- const bx=mk('div','box',{style:'width:100%;max-width:520px;margin:0'});
- const cl=()=>m.remove();
+ const P0=popup('Экспорт и резервная копия');const bx=P0.bx;const cl=P0.cl;
  const B=(t,f)=>mk('button','tip',{textContent:t,onclick:()=>{cl();f()}});
- bx.append(mk('h3','',{textContent:'Экспорт и резервная копия'}),
+ bx.append(
   B('📄 Скачать книгу как текст (Markdown)',()=>dl(nm+'.md',mdAll(),'text/markdown')),
   B('📋 Скопировать весь текст',()=>{(navigator.clipboard?navigator.clipboard.writeText(mdAll()):Promise.reject()).then(()=>showToast('Скопировано'),()=>showToast('Не удалось скопировать'))}),
   B('✅ Проверка перед экспортом',()=>preflightPopup(b)),
@@ -6124,7 +6244,6 @@ function exportMenu(){
   B('💾 Резервная копия всех книг (JSON)',()=>dl('мир-резервная-копия.json',JSON.stringify(db),'application/json')),
   B('📥 Восстановить из резервной копии',()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.books||!d.books.length)throw 0;if(confirm('Заменить текущие данные «Мира» резервной копией?')){db=d;save();ui={tab:'home',eid:null,focus:null};render();showToast('Восстановлено')}}catch(e){showToast('Неверный файл')}})};i.click()}),
   mk('button','tip',{textContent:'Отмена',onclick:cl}));
- m.append(bx);m.onclick=e=>{if(e.target===m)cl()};document.body.append(m);
 }
 
 /* ---- Файлы на устройстве: лор и главы ---- */
@@ -6219,7 +6338,10 @@ function fsBox(b){
  return bx;
 }
 
-function open(){load();try{const bb=book();if(bb){[['Дом Батн','Дом Баттон'],['Орден плетённых карт','Орден Плетёных карт']].forEach(([dup,orig])=>{const d=bb.ents.find(x=>x.type==='clan'&&x.name===dup);if(d&&bb.ents.some(x=>x.name===orig)&&!(d.notes||'').trim()&&!(d.sum||'').trim()){bb.ents=bb.ents.filter(x=>x!==d)}})}
+function open(){load();try{const bb=book();if(bb){
+  const ctd=(bb.ctypes||[]).filter(ct=>ct.n==='Обычаи и казни');if(ctd.length){const ks=ctd.map(c=>c.k);bb.etrash=bb.etrash||[];bb.ents.filter(e=>ks.includes(e.type)).forEach(e=>bb.etrash.unshift({t:Date.now(),e:JSON.parse(JSON.stringify(e))}));bb.ents=bb.ents.filter(e=>!ks.includes(e.type));bb.ctypes=bb.ctypes.filter(c=>c.n!=='Обычаи и казни');save()}
+  (bb.events||[]).forEach(v=>{v.ents=v.ents||[];v.text=v.text||'';v.title=v.title||'';v.chap=v.chap||'';v.m=v.m||0;v.d=v.d||0});
+  bb.ents.forEach(e=>{e.rel=e.rel||{};e.links=e.links||[];e.f=e.f||{};e.facts=e.facts||[];e.prog=e.prog||[];e.xq=e.xq||[];if(['char','god','keeper','paladin'].includes(e.type)&&(e.life||'alive')==='alive'&&e.death!==''&&e.death!==undefined)e.death=''})}if(bb){[['Дом Батн','Дом Баттон'],['Орден плетённых карт','Орден Плетёных карт']].forEach(([dup,orig])=>{const d=bb.ents.find(x=>x.type==='clan'&&x.name===dup);if(d&&bb.ents.some(x=>x.name===orig)&&!(d.notes||'').trim()&&!(d.sum||'').trim()){bb.ents=bb.ents.filter(x=>x!==d)}})}
 if(bb)bb.ents.forEach(e=>{if(e.name==='Аир Тум'&&e.type==='char'&&e.immortal===undefined)e.immortal=true});const n=bb?applyNovelist(bb):0;if(n){save();setTimeout(()=>showToast('Из Novelist перенесено: '+n),600)}}catch(err){console.error(err)}try{autoBackupMaybe()}catch(_){}try{applyBig()}catch(_){}try{const bw=book();if(bw&&new Date().getHours()>=18&&dayWords(bw,todayKey())===0)setTimeout(()=>showToast('✍️ Сегодня вы ещё не писали'),3200)}catch(_){}try{trackWords()}catch(e){}try{const last=+localStorage.wr_lastbk||0,rem=localStorage.wr_bkrem;const today=new Date().toISOString().slice(0,10);if(Date.now()-last>7*864e5&&rem!==today){localStorage.wr_bkrem=today;setTimeout(()=>showToast('💾 Давно не было копии мира: Обзор → «Скачать копию»'),1800)}}catch(_){}initFS();$('world').classList.add('show');build()}
 function close(){flushWrite();flush();$('world').classList.remove('show','wzen');try{hlRun()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 window.openWorld=open;

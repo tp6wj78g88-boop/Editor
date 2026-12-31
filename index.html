@@ -584,6 +584,19 @@ html.dark #world .wed{background:#1d1e21;color:#dcdcd6}
 #world.wzen .wb{padding-top:50px}
 #world .cgift{font-size:12px;font-weight:700;opacity:.9;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #world .cst{cursor:pointer;min-height:24px;display:inline-flex;align-items:center}
+
+#world .cban{background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 48%,#2b2e34),color-mix(in srgb,var(--tc) 22%,#14161a))}
+#world .hero{background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 48%,#2b2e34),color-mix(in srgb,var(--tc) 22%,#14161a));box-shadow:0 2px 4px var(--sd,rgba(0,0,0,.2)),0 18px 30px -18px var(--sd,rgba(0,0,0,.4))}
+#world .hero .av{box-shadow:0 0 0 3px rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.35)}
+#world .cst,#world .clife,#world .hero .hchip{filter:saturate(.55) brightness(.82)}
+#world .ctype{background:rgba(0,0,0,.3);color:rgba(255,255,255,.88)}
+#world .crole{background:color-mix(in srgb,var(--tc) 10%,transparent);color:color-mix(in srgb,var(--tc) 70%,#c9ccd2)}
+#world .ccard .cav{filter:saturate(.75)}
+#world .ccard.dead .cav{filter:grayscale(1)}
+#world .ccard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#world .qh{display:flex;align-items:flex-start;gap:6px}
+#world .qh label{flex:1;margin:0}
+#world .qh .aib{flex:none;min-width:36px;min-height:32px;padding:2px 8px;opacity:.7;font-size:15px}
 </style>
 </head>
 <body>
@@ -1500,9 +1513,17 @@ function renderVersions(){
 }
 
 /* Service Worker для 100% автономности */
-if('serviceWorker' in navigator&&window.location&&window.location.protocol==='https:'){
+if('serviceWorker' in navigator&&window.location&&(window.location.protocol==='https:'||window.location.hostname==='localhost')){
   const swJs=`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>{if(/cdnjs|sheetjs|gstatic/.test(e.request.url)){e.respondWith(caches.open('wr-cdn-v1').then(c=>c.match(e.request).then(m=>m||fetch(e.request).then(r=>{c.put(e.request,r.clone());return r}))))}});`;
-  try{const swBlob=new Blob([swJs],{type:'application/javascript'});navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{})}catch(_){}
+  navigator.serviceWorker.register('sw.js').catch(()=>{try{const swBlob=new Blob([swJs],{type:'application/javascript'});navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{})}catch(_){}});
+}
+try{fetch('manifest.webmanifest',{method:'HEAD'}).then(x=>{if(x.ok){const l=document.querySelector('link[rel=manifest]');if(l)l.href='manifest.webmanifest'}}).catch(()=>{})}catch(_){}
+async function openIncoming(f){const prev=syncTxt;try{setSync('⏳ открываю…');await importFile(f);hideHome();setSync(prev)}catch(err){setSync(prev);alert('Не удалось открыть «'+f.name+'»: '+((err&&err.message)||err))}}
+if('launchQueue' in window){try{launchQueue.setConsumer(async p=>{for(const h of (p.files||[])){try{await openIncoming(await h.getFile())}catch(_){}}})}catch(_){}}
+if(/[?&]shared=/.test(location.search)&&window.caches){
+ setTimeout(async()=>{try{const c=await caches.open('wr-shared');const ks=await c.keys();
+  for(const k of ks){const res=await c.match(k);const b=await res.blob();const nm=decodeURIComponent(k.url.split('/').pop());await openIncoming(new File([b],nm,{type:b.type}));await c.delete(k)}
+  history.replaceState(null,'',location.pathname)}catch(_){}},900);
 }
 
 
@@ -3483,7 +3504,7 @@ function newBook(n){return {id:uid(),name:n,w:{},ents:[],events:[],now:12900,mn:
 let st=0;function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){showToast('Не удалось сохранить: нет места')}sched()},300)}
 const book=()=>db.books.find(b=>b.id===db.cur);
 const ent=id=>book().ents.find(e=>e.id===id);
-function prog(e){const secs=Q[e.type];const n=cnt(secs);let a=0;secs.forEach(s=>s.qs.forEach(q=>{if((e.f[q.id]||'').trim())a++}));return {a,n,p:Math.round(a/n*100)}}
+function prog(e){const secs=Q[e.type];const hq=e.hq||[];let n=0,a=0;secs.forEach(s=>s.qs.forEach(q=>{if(hq.includes(q.id))return;n++;if((e.f[q.id]||'').trim())a++}));return {a,n,p:n?Math.round(a/n*100):100}}
 function wprog(){const b=book();let a=0;WQ.forEach(s=>s.qs.forEach(q=>{if((b.w[q.id]||'').trim())a++}));return {a,n:cnt(WQ),p:Math.round(a/cnt(WQ)*100)}}
 
 let ui={tab:'write',eid:null,focus:null};
@@ -3553,7 +3574,8 @@ function relBox(e,edit){
   const ids=relIds(e,f[0]);
   if(edit&&e.type==='char'&&f[0]==='magic')return;
   if(!edit&&!ids.length)return;
-  bx.append(mk('div','',{textContent:relLabel(e,f),style:'font-weight:700;margin:12px 0 4px'}));
+  if(edit&&(e.hf||[]).includes(f[0])&&!ids.length)return;
+  bx.append(edit?mk('div','qh','',mk('div','',{textContent:relLabel(e,f),style:'font-weight:700;margin:12px 0 4px;flex:1'}),mk('button','aib',{textContent:'✕',title:'Убрать этот пункт с карточки',onclick:()=>{if(ids.length&&!confirm('В пункте есть связи. Убрать его? Связи сохранятся.'))return;e.hf=e.hf||[];if(!e.hf.includes(f[0]))e.hf.push(f[0]);save();ui.keep=true;render()}})):mk('div','',{textContent:relLabel(e,f),style:'font-weight:700;margin:12px 0 4px'}));
   const ch=mk('div','chips');
   ids.forEach(id=>ch.append(chip(id,edit?()=>{e.rel[f[0]]=e.rel[f[0]].filter(z=>z!==id);if(f[0]==='spouse')spouseSync(e,id,false);save();render()}:null)));
   if(ch.children.length)bx.append(ch);
@@ -3565,6 +3587,7 @@ function relBox(e,edit){
    bx.append(sel);
   }
  });
+ if(edit&&(e.hf||[]).length)bx.append(mk('button','tip',{textContent:'↩ Убранные пункты связей ('+e.hf.length+')',onclick:()=>{const P=popup('Убранные пункты связей');e.hf.forEach(k=>{const f=(RF[e.type]||[]).find(x=>x[0]===k);if(!f)return;P.bx.append(mk('div','row2','',mk('span','',{textContent:relLabel(e,f),style:'flex:1'}),mk('button','',{textContent:'↩',onclick:()=>{e.hf=e.hf.filter(z=>z!==k);save();P.cl();ui.keep=true;render()}})))});P.bx.append(mk('button','tip',{textContent:'Закрыть',onclick:P.cl}))}}));
  if(['char','keeper','paladin'].includes(e.type)&&edit){
   const kids=b.ents.filter(x=>relIds(x,'parents').includes(e.id));
   bx.append(mk('div','',{textContent:'Дети',style:'font-weight:700;margin:12px 0 4px'}));
@@ -3640,9 +3663,32 @@ function pickImage(cb){
  i.onchange=()=>{const f=i.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const S=360,cn=document.createElement('canvas');cn.width=cn.height=S;const g=cn.getContext('2d');const m=Math.min(im.width,im.height);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);cb(cn.toDataURL('image/jpeg',.82))};im.src=rd.result};rd.readAsDataURL(f)};
  i.click();
 }
+
+function delEntity(e){
+ const b=book();
+ b.ents=b.ents.filter(x=>x.id!==e.id);
+ b.ents.forEach(x=>{Object.keys(x.rel||{}).forEach(k=>{x.rel[k]=(x.rel[k]||[]).filter(i=>i!==e.id)});x.links=(x.links||[]).filter(l=>l.to!==e.id);if(x.weaponArt===e.id)x.weaponArt='';if(x.route)x.route=x.route.filter(s=>s.to!==e.id)});
+ (b.maps||[]).forEach(m=>{m.pins=(m.pins||[]).filter(p=>p.ent!==e.id);m.terr=(m.terr||[]).filter(z=>z.st!==e.id)});
+ (b.events||[]).forEach(ev=>{ev.ents=(ev.ents||[]).filter(i=>i!==e.id)});
+ (b.scenes||[]).forEach(s=>{s.chars=(s.chars||[]).filter(i=>i!==e.id);if(s.place===e.id)s.place='';if(s.pov===e.id)s.pov=''});
+ if(ui.eid===e.id)ui.eid=null;
+ save();
+}
+function cardMenu(e){
+ const t0=Date.now();const P=popup((TM[e.type]?TM[e.type].ic+' ':'')+e.name);
+ const ov=P.bx.parentElement;ov.onclick=ev=>{if(Date.now()-t0<600)return;if(ev.target===ov)P.cl()};
+ P.bx.append(mk('button','tip',{textContent:'📖 Открыть карточку',onclick:()=>{P.cl();ui.hist=[];go(e.id)}}),
+  mk('button','tip',{textContent:'🗑 Удалить карточку',style:'color:#ef4444',onclick:()=>{if(!confirm('Удалить «'+e.name+'» навсегда? Связи с другими карточками и метки на карте тоже исчезнут.'))return;P.cl();delEntity(e);ui.keep=true;render();showToast('Карточка удалена')}}),
+  mk('button','tip',{textContent:'Отмена',onclick:P.cl}));
+}
 function tile(e){
  const T=TM[e.type],col=TCOL[e.type]||'#64748b',p=prog(e),st=STAT[e.status||'draft'];
- const card=mk('button','ccard',{onclick:()=>{ui.hist=[];go(e.id)},style:'--tc:'+col});
+ const card=mk('button','ccard',{onclick:()=>{if(card._lp){card._lp=false;return}ui.hist=[];go(e.id)},style:'--tc:'+col});
+ {let lpT=0,sx=0,sy=0;
+  card.addEventListener('pointerdown',ev=>{card._lp=false;sx=ev.clientX;sy=ev.clientY;clearTimeout(lpT);lpT=setTimeout(()=>{card._lp=true;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}cardMenu(e)},600)});
+  card.addEventListener('pointermove',ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>10)clearTimeout(lpT)});
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>card.addEventListener(n,()=>clearTimeout(lpT)));
+  card.addEventListener('contextmenu',ev=>ev.preventDefault());}
  const ban=mk('div','cban');ban.append(mk('span','ctype',{textContent:T.ic+' '+T.one}),mk('span','cst',{textContent:st[0],style:'background:'+st[1],title:'Нажмите, чтобы сменить статус',onclick:ev=>{ev.stopPropagation();ev.preventDefault();cycleStatus(e,ev.currentTarget)}}));
  const av=avatar(e,76);av.classList.add('cav');
  const body=mk('div','cbody');
@@ -3656,7 +3702,7 @@ function tile(e){
  const nl=Object.keys(e.rel||{}).reduce((a,k)=>a+relIds(e,k).length,0)+Object.keys(reverse(e)).reduce((a,k)=>a+reverse(e)[k].length,0);
  const foot=mk('div','cfoot','',mk('span','',{textContent:'🔗 '+nl}),mk('div','bar','',el('i',{style:'width:'+p.p+'%'})),mk('span','',{textContent:p.p+'%'}));
  card.append(ban,av,body,foot);
- if(hasLife(e)&&e.life){const L=LIFE[e.life];card.append(mk('span','clife',{textContent:L[1]+' '+L[0],style:'background:'+L[2]}));if(e.life==='dead')card.classList.add('dead')}
+ if(hasLife(e)&&e.life){const L=LIFE[e.life];card.append(mk('span','clife',{textContent:L[1]+' '+L[0],title:'Нажмите, чтобы сменить: жив, мёртв, умрёт',style:'background:'+L[2]+';cursor:pointer',onclick:ev=>{ev.stopPropagation();ev.preventDefault();cycleLife(e,ev.currentTarget,card)}}));if(e.life==='dead')card.classList.add('dead')}
  return card;
 }
 function chapterDocs(b,vid){const all=b.fs?chapDocs(b):sortChapters(b,Object.values(docs).filter(d=>d.folder===b.name&&(d.type||'text')==='text'));return vid?all.filter(d=>volOf(b,d)===vid):all}
@@ -3726,7 +3772,14 @@ function yearsLine(e,b){
  if(!isNaN(by))return 'Родился в '+by+' г.'+(e.life!=='dead'?' · сейчас '+(now-by)+' лет':'');
  return (e.life==='willdie'?'Умрёт в ':'Умер в ')+dy+' г.';
 }
-function lifeChip(e){if(!hasLife(e)||!e.life)return null;const L=LIFE[e.life];return mk('span','chip hchip',{textContent:L[1]+' '+L[0],style:'background:'+L[2]+';color:#fff'})}
+const LIFE_NEXT={alive:'dead',dead:'willdie',willdie:'alive'};
+function cycleLife(e,node,card){
+ e.life=LIFE_NEXT[e.life||'alive'];const L=LIFE[e.life];
+ node.textContent=L[1]+' '+L[0];node.style.background=L[2];
+ if(card)card.classList.toggle('dead',e.life==='dead');
+ e.t=Date.now();save();
+}
+function lifeChip(e){if(!hasLife(e)||!e.life)return null;const L=LIFE[e.life];return mk('button','chip hchip',{textContent:L[1]+' '+L[0],title:'Нажмите, чтобы сменить: жив, мёртв, умрёт',style:'background:'+L[2]+';color:#fff',onclick:ev=>cycleLife(e,ev.currentTarget)})}
 
 function popup(title){
  const m=mk('div','',{style:'position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;padding:12px'});
@@ -4708,10 +4761,24 @@ function genPopup(ed2){
  bx.append(selB(cats,type,v=>{type=v;drawOpts();draw()}),gw,mk('div','',{textContent:'Варианты строятся по вашим уже придуманным названиям. Нажмите на вариант, и он вставится в текст там, где стоял курсор.',style:'font-size:13px;opacity:.8;margin-top:6px'}),res,mk('button','tip',{textContent:'🎲 Ещё варианты',onclick:draw}),mk('button','tip',{textContent:'Закрыть',onclick:P.cl}));
  drawOpts();draw();
 }
+function chapterMenu(b,d,v0,list,i){
+ const P=popup('⋯ Глава и книга');const bx=P.bx;const id=d.id;
+ const B=(txt,fn,style)=>bx.append(mk('button','tip',{textContent:txt,style:style||'',onclick:fn}));
+ B('📋 Список глав и сводка',()=>{P.cl();flushWrite();ui.wlist=true;render()});
+ B('＋ Новая книга цикла',()=>{P.cl();newVolume(b)});
+ B('⚙ Настройки этой книги',()=>{P.cl();volForm(b,v0)});
+ B('📘 Собрать книгу (EPUB, DOCX)',()=>{P.cl();manuscriptPopup(b)});
+ if(i>0)B('▲ Поднять главу выше',()=>{P.cl();flushWrite();moveChapter(b,id,-1)});
+ if(i<list.length-1)B('▼ Опустить главу ниже',()=>{P.cl();flushWrite();moveChapter(b,id,1)});
+ if(b.vols.length>1){bx.append(mk('div','',{textContent:'Перенести главу в другую книгу:',style:'font-weight:700;margin-top:8px'}),selB(b.vols.map(v=>[v.id,v.n]),volOf(b,d),v=>{chm(b,id).vol=v;save();P.cl();flushWrite();ui.vol=v;ui.wid=id;render()}))}
+ B('🗑 Удалить главу',()=>{if(!confirm('Переместить главу «'+(d.name||'Без названия')+'» в корзину?'))return;P.cl();flushWrite();try{moveToTrash(id)}catch(e){delete docs[id]}if(b.chm)delete b.chm[id];persist();save();ui.wid=null;render()},'color:#ef4444');
+ B('Закрыть',P.cl);
+}
 function writeView(c){
- const b=book();const v0=curVol(b);const list=chapterDocs(b,v0.id);trackWords();
+ const b=book();const v0=curVol(b);const list=chapterDocs(b,v0.id);trackWords();sprEl=null;
  if(ui.wlist){writeList(c,b,v0,list);return}
- if(!list.length){const bx=mk('div','box');bx.append(mk('h3','',{textContent:'✍️ Писать: '+b.name}),volBar(b),mk('div','',{textContent:'В книге «'+v0.n+'» пока нет глав. Создайте первую и пишите прямо здесь.',style:'margin:8px 0 12px'}),mk('button','tip',{textContent:'＋ Первая глава',onclick:()=>newChapterInline(b)}));c.append(bx);return}
+ const bookSel=b.vols.length>1?selB(b.vols.map(v=>[v.id,'📕 '+v.n]),v0.id,v=>{flushWrite();ui.vol=v;ui.wid=null;render()}):null;
+ if(!list.length){const bx=mk('div','box');bx.append(mk('h3','',{textContent:'✍️ Писать'}));if(bookSel)bx.append(bookSel);bx.append(mk('div','',{textContent:'В книге «'+v0.n+'» пока нет глав.',style:'margin:8px 0 12px'}),mk('button','tip',{textContent:'＋ Первая глава',onclick:()=>newChapterInline(b)}),mk('button','tip',{textContent:'＋ Новая книга цикла',onclick:()=>newVolume(b)}));c.append(bx);return}
  let id=ui.wid;if(!id||!docs[id]||!list.some(d=>d.id===id))id=(list.find(d=>d.id===curId)||list[0]).id;ui.wid=id;
  const d=docs[id];const i=list.findIndex(x=>x.id===id);
  if(curId!==id){flush();loadDoc(id)}
@@ -4719,37 +4786,33 @@ function writeView(c){
  const sel=mk('select','',{onchange:x=>{flushWrite();ui.wid=x.target.value;render()}});
  list.forEach((x,k)=>sel.append(el('option',{value:x.id,textContent:(k+1)+'. '+(x.name||'Без названия'),selected:x.id===id})));sel.value=id;
  const top=mk('div','box');
- top.append(mk('div','',{textContent:'📚 Цикл «'+b.name+'»',style:'font-weight:800;font-size:17px;margin-bottom:2px'}),volBar(b));
- top.append(mk('div','row2','',mk('button','',{textContent:'◀',disabled:i===0,onclick:()=>go2(i-1)}),sel,mk('button','',{textContent:'▶',disabled:i===list.length-1,onclick:()=>go2(i+1)}),mk('button','',{textContent:'＋',title:'Новая глава',onclick:()=>newChapterInline(b)}),mk('button','',{textContent:'📋 Список',title:'Список глав и сводка',onclick:()=>{flushWrite();ui.wlist=true;render()}})));
+ const r1=mk('div','row2');if(bookSel){bookSel.style.flex='1';r1.append(bookSel)}else r1.append(mk('b','',{textContent:'📕 '+v0.n,style:'flex:1;font-size:16px'}));
+ r1.append(mk('button','',{textContent:'⋯',title:'Ещё: список глав, новая книга, удалить главу',style:'min-width:52px;font-size:20px',onclick:()=>chapterMenu(b,d,v0,list,i)}));
+ top.append(r1);
+ top.append(mk('div','row2','',mk('button','',{textContent:'◀',disabled:i===0,onclick:()=>go2(i-1)}),sel,mk('button','',{textContent:'▶',disabled:i===list.length-1,onclick:()=>go2(i+1)}),mk('button','',{textContent:'＋',title:'Новая глава',onclick:()=>newChapterInline(b)})));
  top.append(mk('input','',{type:'text',value:d.name||'',placeholder:'Название главы',style:'font-size:20px;font-weight:700;margin-top:8px',oninput:x=>{d.name=x.target.value;d.updated=Date.now();persist()}}));
- c.append(mk('button','wexit',{textContent:'✕ Выйти из фокуса',onclick:()=>{ui.wzen=false;render()}}),top);
+ c.append(top);
  const ed2=mk('div','wed',{contentEditable:'true',spellcheck:true});
  ed2.innerHTML=clean(d.html!=null?d.html:toHtml(d.text));
  ed2.style.fontSize=(localStorage.wr_wfs||'19')+'px';
- const wc=mk('div','wcount');const men=mk('div','chips');const nb=notesBox(d,ed2);sprEl=mk('div','wcount',{style:'font-weight:800;font-size:17px'});
- function counts(){const txt=ed2.innerText||'';const w=txt.trim()?txt.trim().split(/\s+/).length:0;const wl=(b.wl||{})[todayKey()];const live=chapWords(b)-wordsOf(d)+w;sprCur=live;const today=wl?Math.max(0,live-wl.s):0;wc.textContent=w+' слов · '+txt.length+' знаков · сегодня написано: '+today+(b.dgoal?' из '+b.dgoal:'')}
- function mentions(){const txt=ed2.innerText||'';men.replaceChildren();b.ents.filter(e=>countMentions(txt,e)>0).slice(0,18).forEach(e=>men.append(mk('button','chip',{textContent:TM[e.type].ic+' '+e.name,onclick:()=>entPopup(e.id)})));if(!men.children.length)men.append(mk('span','',{textContent:'Здесь появятся герои и места из этой главы'}))}
- function sync(){if(curId!==id){flush();loadDoc(id)}ed.innerHTML=ed2.innerHTML;try{autoSnap(d,ed2.innerHTML)}catch(_){}updateEmpty();markDirty();trackWords();counts();mentions();try{hlRun(ed2)}catch(e){}}
- ed2.addEventListener('input',()=>{wPend=sync;clearTimeout(wT);wT=setTimeout(()=>{const f=wPend;wPend=null;if(f)f()},350)});
+ const wc=mk('div','wcount');
+ function counts(){const txt=(ed2.innerText||'').replace(/\n/g,'');const w=(ed2.innerText||'').trim()?(ed2.innerText||'').trim().split(/\s+/).length:0;wc.textContent='Символов: '+txt.length+' · без пробелов: '+txt.replace(/\s/g,'').length+' · слов: '+w}
+ function sync(){if(curId!==id){flush();loadDoc(id)}ed.innerHTML=ed2.innerHTML;updateEmpty();markDirty();trackWords();counts()}
+ ed2.addEventListener('input',()=>{wPend=sync;clearTimeout(wT);wT=setTimeout(()=>{const f=wPend;wPend=null;if(f)f()},350);counts()});
  ed2.addEventListener('paste',e=>{e.preventDefault();const tx=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,tx)});
  const tb=(label,fn,title)=>mk('button','',{textContent:label,title:title||'',onmousedown:e=>e.preventDefault(),onclick:fn,style:'min-width:42px;min-height:38px;padding:2px 10px'});
  const cmd=(a,v)=>()=>{ed2.focus();document.execCommand(a,false,v||null);wPend=sync;sync();wPend=null};
  const bar=mk('div','chips',{style:'margin:0 0 10px'});
- bar.append(tb('Ж',cmd('bold'),'Жирный'),tb('К',cmd('italic'),'Курсив'),tb('Ч',cmd('underline'),'Подчёркнутый'),tb('Заголовок',cmd('formatBlock','h2')),tb('Абзац',cmd('formatBlock','div')),tb('≡',cmd('justifyCenter'),'По центру'),tb('↶',cmd('undo'),'Отмена'),tb('↷',cmd('redo'),'Повтор'),
+ bar.append(tb('Ж',cmd('bold'),'Жирный'),tb('К',cmd('italic'),'Курсив'),tb('Заголовок',cmd('formatBlock','h2')),tb('↶',cmd('undo'),'Отмена'),tb('↷',cmd('redo'),'Повтор'),
   tb('A−',()=>{localStorage.wr_wfs=Math.max(14,(parseInt(localStorage.wr_wfs)||19)-1);ed2.style.fontSize=localStorage.wr_wfs+'px'}),tb('A+',()=>{localStorage.wr_wfs=Math.min(30,(parseInt(localStorage.wr_wfs)||19)+1);ed2.style.fontSize=localStorage.wr_wfs+'px'}),
-  tb('🎲 Генератор',()=>genPopup(ed2)),tb('🔁 Повторы',()=>repeatsRun(ed2)),tb('🧪 Редактура',()=>editReport(ed2)),tb('💬 Заметка',()=>nb.add('note')),tb('🔖 Закладка',()=>nb.add('mark')),tb('📸 Версия',()=>{snapDoc(d,ed2.innerHTML,'вручную');persist();showToast('Версия сохранена')}),tb('🕘 Версии',()=>versionsPopup(b,d,ed2)),tb('⏱ Спринт',sprPopup),tb('⛶ Фокус',()=>{ui.wzen=true;render()}));
- c.append(bar,ed2,wc,sprEl);
- const lb=mk('div','box',{style:'margin-top:12px'});
- lb.append(mk('h3','',{textContent:'📇 Лор этой главы'}),men);
+  tb('🎲 Генератор',()=>genPopup(ed2)));
+ c.append(bar,ed2,wc);
  const m=chm(b,id);
- const ss=mk('select','',{onchange:x=>{m.status=x.target.value;save()}});Object.keys(CHS).forEach(k=>ss.append(el('option',{value:k,textContent:'Статус: '+CHS[k][0],selected:m.status===k})));ss.value=m.status;
- const F=(l,n)=>{const w=mk('div','q',{style:'margin-top:12px'});w.append(mk('label','',{textContent:l}),n);lb.append(w)};
- F('О чём глава',mk('input','',{type:'text',value:m.sum||'',oninput:x=>{m.sum=x.target.value;save()}}));
- F('Что должно произойти',ta(m.note,'',v=>{m.note=v;save()}));
- F('Что нужно проверить',ta(m.check,'',v=>{m.check=v;save()}));
-  lb.append(mk('div','row2',{},ss,mk('button','',{textContent:'Открыть в редакторе',onclick:()=>{flushWrite();openDoc(id)}})));
- c.append(lb);c.append(nb.node);
- counts();mentions();setTimeout(()=>{try{hlRun(ed2)}catch(e){}},50);
+ if((m.check||'').trim()){m.note=((m.note||'')+(m.note?'\n\n':'')+m.check).trim();m.check='';save()}
+ const nb=mk('div','box',{style:'margin-top:12px'});
+ nb.append(mk('h3','',{textContent:'📝 Заметки к главе'}),ta(m.note,'Что должно произойти, что проверить, идеи…',v=>{m.note=v;save()}));
+ c.append(nb);
+ counts();
 }
 
 const WEAPONS=['Меч','Длинный меч','Двуручный меч','Короткий меч','Сабля','Кинжал','Нож','Топор','Секира','Боевой молот','Булава','Моргенштерн','Цеп','Копьё','Алебарда','Глефа','Лук','Арбалет','Праща','Посох','Кистень','Рапира','Стилет','Метательные ножи','Кулаки'];
@@ -5435,6 +5498,7 @@ function editor(c,e){
    mk('button','',{textContent:'🎲 Случайный вопрос',style:'flex:1',onclick:()=>randQ(e)}),
    mk('button','',{textContent:'👁 Карточка',onclick:()=>{ui.mode='view';render()}}),mk('button','',{textContent:'📋 Копия',onclick:()=>dupEntity(e)}),mk('button','',{textContent:'🗑',title:'Удалить',onclick:()=>{if(confirm('Удалить «'+e.name+'»?')){const b=book();b.ents=b.ents.filter(x=>x.id!==e.id);b.ents.forEach(x=>{x.links=(x.links||[]).filter(l=>l.to!==e.id);Object.keys(x.rel||{}).forEach(k=>x.rel[k]=x.rel[k].filter(z=>z!==e.id))});save();ui.eid=null;ui.hist=[];render()}}})));
  c.append(top);
+ {const nbx=mk('div','box');nbx.append(mk('h3','',{textContent:'📝 Свободные заметки'}),mk('div','',{textContent:'Здесь лежит всё, что перенесено из Novelist: биография, заметки автора, дополнительные данные. Можно править и дописывать.',style:'font-size:13px;opacity:.8;margin:4px 0 8px'}),ta(e.notes||'','Свободные заметки, биография, идеи…',v=>{e.notes=v;e.t=Date.now();save()}));c.append(nbx)}
  const fb=mk('div','box');fb.append(mk('h3','',{textContent:'📋 Быстрые факты'}));
  const fdl=el('datalist',{id:'dl_f_'+e.type});(FACTS[e.type]||[]).forEach(x=>fdl.append(el('option',{value:x})));fb.append(fdl);
  (e.facts||[]).forEach((f,i)=>{const k=mk('input','',{type:'text',value:f.k,placeholder:'Поле',style:'flex:1',oninput:x=>{f.k=x.target.value;save()}});k.setAttribute('list','dl_f_'+e.type);
@@ -5456,24 +5520,28 @@ function editor(c,e){
  if(hasLife(e))c.append(routeBox(e));
  if(['clan','state','city'].includes(e.type))c.append(leadBox(e));
  const box=mk('div','box');
+ const hq=e.hq=e.hq||[];
  Q[e.type].forEach(s=>{
-  box.append(mk('div','sec',{textContent:s.title}));
-  s.qs.forEach(q=>{const w=mk('div','q');w.dataset.q=q.id;
+  const vis=s.qs.filter(q=>!hq.includes(q.id));if(!vis.length)return;
+  box.append(mk('div','qh','',mk('div','sec',{textContent:s.title,style:'flex:1'}),mk('button','aib',{textContent:'✕',title:'Убрать раздел с этой карточки',onclick:()=>{if(vis.some(q=>(e.f[q.id]||'').trim())&&!confirm('В разделе есть ответы. Убрать раздел? Ответы сохранятся.'))return;s.qs.forEach(q=>{if(!hq.includes(q.id))hq.push(q.id)});save();ui.keep=true;render()}})));
+  vis.forEach(q=>{const w=mk('div','q');w.dataset.q=q.id;
    const t1=ta(e.f[q.id],'',v=>{e.f[q.id]=v;e.t=Date.now();save();upd()});
-   w.append(mk('label','',{textContent:q.t}),t1);{const orow=optRow(e.type,q.id,t1);if(orow)w.append(orow)}box.append(w)});
+   w.append(mk('div','qh','',mk('label','',{textContent:q.t}),mk('button','aib',{textContent:'✕',title:'Убрать вопрос с этой карточки',onclick:()=>{if((e.f[q.id]||'').trim()&&!confirm('На вопрос есть ответ. Убрать вопрос? Ответ сохранится.'))return;hq.push(q.id);save();ui.keep=true;render()}})),t1);{const orow=optRow(e.type,q.id,t1);if(orow)w.append(orow)}box.append(w)});
  });
- (e.xq||[]).forEach((x,i)=>{const w=mk('div','q');const t1=ta(x.a,'',v=>{x.a=v;save()});w.append(mk('div','qh','',mk('label','',{textContent:x.q}),mk('button','aib',{textContent:'✕',title:'Убрать вопрос',onclick:()=>{e.xq.splice(i,1);save();ui.keep=true;render()}})),t1);
-  if(i===0)box.append(mk('div','sec',{textContent:'Свои вопросы'}));box.append(w)});
- box.append(mk('button','',{textContent:'＋ Свой вопрос',style:'margin-top:10px',onclick:()=>{const q=prompt('Ваш вопрос к этой карточке:','');if(q&&q.trim()){e.xq.push({q:q.trim(),a:''});save();ui.keep=true;render()}}}));
+ const groups={};(e.xq||[]).forEach((x,i)=>{const s=x.s||'Свои вопросы';(groups[s]=groups[s]||[]).push([x,i])});
+ Object.keys(groups).forEach(sn=>{
+  box.append(mk('div','qh','',mk('div','sec',{textContent:sn,style:'flex:1'}),mk('button','aib',{textContent:'✎',title:'Переименовать раздел',onclick:()=>{const n=prompt('Название раздела:',sn);if(n&&n.trim()){groups[sn].forEach(([x])=>x.s=n.trim());save();ui.keep=true;render()}}}),mk('button','aib',{textContent:'✕',title:'Удалить раздел',onclick:()=>{if(!confirm('Удалить раздел «'+sn+'» со всеми вопросами и ответами?'))return;const del=new Set(groups[sn].map(z=>z[0]));e.xq=e.xq.filter(x=>!del.has(x));save();ui.keep=true;render()}})));
+  groups[sn].forEach(([x,i])=>{const w=mk('div','q');const t1=ta(x.a,'',v=>{x.a=v;save()});w.append(mk('div','qh','',mk('label','',{textContent:x.q}),mk('button','aib',{textContent:'✎',title:'Изменить вопрос',onclick:()=>{const n=prompt('Вопрос:',x.q);if(n&&n.trim()){x.q=n.trim();save();ui.keep=true;render()}}}),mk('button','aib',{textContent:'✕',title:'Убрать вопрос',onclick:()=>{if((x.a||'').trim()&&!confirm('На вопрос есть ответ. Удалить вопрос вместе с ответом?'))return;e.xq.splice(i,1);save();ui.keep=true;render()}})),t1);box.append(w)});
+ });
+ box.append(mk('div','row2','',mk('button','',{textContent:'＋ Свой вопрос',style:'flex:1',onclick:()=>{const q=prompt('Ваш вопрос к этой карточке:','');if(!q||!q.trim())return;const names=Object.keys(groups);let s='Свои вопросы';if(names.length>1){const p=prompt('В какой раздел? Введите его название (или оставьте пустым):\n'+names.join('\n'),names[names.length-1]);if(p&&p.trim())s=p.trim()}else if(names.length===1)s=names[0];e.xq.push({q:q.trim(),a:'',s});save();ui.keep=true;render()}}),mk('button','',{textContent:'＋ Свой раздел',style:'flex:1',onclick:()=>{const s=prompt('Название нового раздела:','');if(!s||!s.trim())return;const q=prompt('Первый вопрос в этом разделе:','');if(!q||!q.trim())return;e.xq.push({q:q.trim(),a:'',s:s.trim()});save();ui.keep=true;render()}})));
+ if(hq.length)box.append(mk('button','tip',{textContent:'↩ Убранные вопросы ('+hq.length+')',onclick:()=>{const P=popup('Убранные вопросы');const lst=[];Q[e.type].forEach(s=>s.qs.forEach(q=>{if(hq.includes(q.id))lst.push(q)}));lst.forEach(q=>P.bx.append(mk('div','row2','',mk('span','',{textContent:q.t,style:'flex:1;font-size:14px'}),mk('button','',{textContent:'↩',onclick:()=>{e.hq=e.hq.filter(z=>z!==q.id);save();P.cl();ui.keep=true;render()}}))));P.bx.append(mk('button','tip',{textContent:'Вернуть все',onclick:()=>{e.hq=[];save();P.cl();ui.keep=true;render()}}),mk('button','tip',{textContent:'Закрыть',onclick:P.cl}))}}));
  c.append(box);
  function upd(){const pp=prog(e);bar.firstChild.style.width=pp.p+'%';pt.textContent='Раскрыто '+pp.a+' из '+pp.n+' вопросов'}
  c.append(linksBox(e));
- const nb=mk('div','box');nb.append(mk('h3','',{textContent:'📝 Свободные заметки'}),ta(e.notes,'',v=>{e.notes=v;save()}));
- c.append(nb);
  if(ui.focus){const t=c.querySelector('[data-q="'+ui.focus+'"] textarea');ui.focus=null;if(t)setTimeout(()=>{t.scrollIntoView({block:'center',behavior:'smooth'});t.focus()},60)}
 }
 function randQ(e){
- const un=[];Q[e.type].forEach(s=>s.qs.forEach(q=>{if(!(e.f[q.id]||'').trim())un.push(q.id)}));
+ const un=[];Q[e.type].forEach(s=>s.qs.forEach(q=>{if(!(e.f[q.id]||'').trim()&&!(e.hq||[]).includes(q.id))un.push(q.id)}));
  if(!un.length){showToast('Все вопросы раскрыты!');return}
  ui.focus=un[Math.floor(Math.random()*un.length)];ui.keep=true;ui.mode='edit';render();
 }
